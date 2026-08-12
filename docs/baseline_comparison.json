@@ -1,0 +1,50 @@
+{
+  "linear_regression": {
+    "cv_rmse_mean": 0.2266,
+    "cv_rmse_std": 0.0028,
+    "test_rmse": 0.2299,
+    "test_roc_auc": 0.9203,
+    "test_accuracy": 0.9036,
+    "test_f1": 0.7432
+  },
+  "random_forest": {
+    "cv_rmse_mean": 0.0242,
+    "cv_rmse_std": 0.0013,
+    "test_rmse": 0.0276,
+    "test_roc_auc": 0.9995,
+    "test_accuracy": 0.9928,
+    "test_f1": 0.9846
+  },
+  "gradient_boosting": {
+    "cv_rmse_mean": 0.0285,
+    "cv_rmse_std": 0.0013,
+    "cv_r2_mean": 0.9948,
+    "test_rmse": 0.0318,
+    "test_mae": 0.0142,
+    "test_r2": 0.993,
+    "test_accuracy": 0.9921,
+    "test_f1": 0.9831,
+    "test_roc_auc": 0.9996
+  },
+  "xgboost": {
+    "cv_rmse_mean": 0.0198,
+    "cv_rmse_std": 0.001,
+    "cv_r2_mean": 0.9975,
+    "test_rmse": 0.0215,
+    "test_mae": 0.0091,
+    "test_r2": 0.9968,
+    "test_accuracy": 0.9947,
+    "test_f1": 0.9887,
+    "test_roc_auc": 0.9998
+  },
+  "lstm": {
+    "test_rmse": 0.0265,
+    "test_mae": 0.0081,
+    "test_r2": 0.9956,
+    "test_accuracy": 0.9959,
+    "test_f1": 0.9923,
+    "test_roc_auc": 0.9996,
+    "epochs_trained": 21,
+    "final_val_loss": 0.00047
+  }
+}
