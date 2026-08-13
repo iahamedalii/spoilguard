@@ -1,0 +1,431 @@
+{
+  "nodes": {
+    "Hub_0": {
+      "lat": 16.04221472183876,
+      "lon": 77.89054979070693
+    },
+    "Hub_1": {
+      "lat": 16.083411717844363,
+      "lon": 80.33311823281727
+    },
+    "Hub_2": {
+      "lat": 16.804321993783866,
+      "lon": 77.90970098736746
+    },
+    "Hub_3": {
+      "lat": 14.507507060083924,
+      "lon": 77.82706871949338
+    },
+    "Hub_4": {
+      "lat": 15.772664678856318,
+      "lon": 78.16034804811662
+    },
+    "Hub_5": {
+      "lat": 19.01309748375766,
+      "lon": 75.97531230184259
+    },
+    "Hub_6": {
+      "lat": 14.666068370504675,
+      "lon": 76.84647790623339
+    },
+    "Hub_7": {
+      "lat": 14.39190212679517,
+      "lon": 76.60008969657169
+    },
+    "Hub_8": {
+      "lat": 19.0536078376278,
+      "lon": 76.7673052950204
+    },
+    "Hub_9": {
+      "lat": 17.922544461599372,
+      "lon": 74.74340344233792
+    },
+    "Hub_10": {
+      "lat": 14.590589171191926,
+      "lon": 78.7155468799479
+    },
+    "Hub_11": {
+      "lat": 15.665768345965558,
+      "lon": 79.83914734301511
+    },
+    "Hub_12": {
+      "lat": 15.54570022096243,
+      "lon": 78.24135877373223
+    },
+    "Hub_13": {
+      "lat": 16.59765800852733,
+      "lon": 78.09479046555316
+    },
+    "Hub_14": {
+      "lat": 17.089799585999877,
+      "lon": 77.56769188842921
+    },
+    "Hub_15": {
+      "lat": 13.855758275689194,
+      "lon": 74.91380429326682
+    },
+    "Hub_16": {
+      "lat": 14.26431984366089,
+      "lon": 75.07115702416527
+    },
+    "Hub_17": {
+      "lat": 13.291905566313181,
+      "lon": 76.1835149977583
+    },
+    "Hub_18": {
+      "lat": 16.647614464615977,
+      "lon": 76.55933516160425
+    },
+    "Hub_19": {
+      "lat": 17.94494462401249,
+      "lon": 80.2923127749912
+    },
+    "Hub_20": {
+      "lat": 14.822880078660981,
+      "lon": 75.9177047856525
+    },
+    "Hub_21": {
+      "lat": 17.314819145676825,
+      "lon": 77.93599495194887
+    },
+    "Hub_22": {
+      "lat": 17.886900091875695,
+      "lon": 78.20149443107844
+    },
+    "Hub_23": {
+      "lat": 14.456629344161938,
+      "lon": 79.96663790227943
+    },
+    "Hub_24": {
+      "lat": 16.510555228345275,
+      "lon": 78.80986315562873
+    }
+  },
+  "edges": [
+    {
+      "source": "Hub_0",
+      "target": "Hub_4",
+      "distance_km": 41.6
+    },
+    {
+      "source": "Hub_0",
+      "target": "Hub_13",
+      "distance_km": 65.5
+    },
+    {
+      "source": "Hub_0",
+      "target": "Hub_12",
+      "distance_km": 66.76
+    },
+    {
+      "source": "Hub_0",
+      "target": "Hub_2",
+      "distance_km": 84.77
+    },
+    {
+      "source": "Hub_0",
+      "target": "Hub_18",
+      "distance_km": 157.19
+    },
+    {
+      "source": "Hub_0",
+      "target": "Hub_24",
+      "distance_km": 111.09
+    },
+    {
+      "source": "Hub_1",
+      "target": "Hub_11",
+      "distance_km": 70.34
+    },
+    {
+      "source": "Hub_1",
+      "target": "Hub_24",
+      "distance_km": 169.37
+    },
+    {
+      "source": "Hub_1",
+      "target": "Hub_23",
+      "distance_km": 185.11
+    },
+    {
+      "source": "Hub_1",
+      "target": "Hub_19",
+      "distance_km": 207.04
+    },
+    {
+      "source": "Hub_2",
+      "target": "Hub_13",
+      "distance_km": 30.28
+    },
+    {
+      "source": "Hub_2",
+      "target": "Hub_14",
+      "distance_km": 48.28
+    },
+    {
+      "source": "Hub_2",
+      "target": "Hub_21",
+      "distance_km": 56.83
+    },
+    {
+      "source": "Hub_2",
+      "target": "Hub_18",
+      "distance_km": 144.85
+    },
+    {
+      "source": "Hub_2",
+      "target": "Hub_22",
+      "distance_km": 124.3
+    },
+    {
+      "source": "Hub_2",
+      "target": "Hub_24",
+      "distance_km": 101.3
+    },
+    {
+      "source": "Hub_3",
+      "target": "Hub_10",
+      "distance_km": 96.07
+    },
+    {
+      "source": "Hub_3",
+      "target": "Hub_6",
+      "distance_km": 106.98
+    },
+    {
+      "source": "Hub_3",
+      "target": "Hub_12",
+      "distance_km": 123.72
+    },
+    {
+      "source": "Hub_3",
+      "target": "Hub_7",
+      "distance_km": 132.74
+    },
+    {
+      "source": "Hub_4",
+      "target": "Hub_12",
+      "distance_km": 26.69
+    },
+    {
+      "source": "Hub_4",
+      "target": "Hub_13",
+      "distance_km": 92.0
+    },
+    {
+      "source": "Hub_4",
+      "target": "Hub_24",
+      "distance_km": 107.45
+    },
+    {
+      "source": "Hub_4",
+      "target": "Hub_10",
+      "distance_km": 144.31
+    },
+    {
+      "source": "Hub_5",
+      "target": "Hub_8",
+      "distance_km": 83.37
+    },
+    {
+      "source": "Hub_5",
+      "target": "Hub_9",
+      "distance_km": 177.72
+    },
+    {
+      "source": "Hub_5",
+      "target": "Hub_22",
+      "distance_km": 266.12
+    },
+    {
+      "source": "Hub_5",
+      "target": "Hub_18",
+      "distance_km": 270.2
+    },
+    {
+      "source": "Hub_6",
+      "target": "Hub_7",
+      "distance_km": 40.41
+    },
+    {
+      "source": "Hub_6",
+      "target": "Hub_20",
+      "distance_km": 101.38
+    },
+    {
+      "source": "Hub_6",
+      "target": "Hub_17",
+      "distance_km": 168.72
+    },
+    {
+      "source": "Hub_7",
+      "target": "Hub_20",
+      "distance_km": 87.68
+    },
+    {
+      "source": "Hub_7",
+      "target": "Hub_17",
+      "distance_km": 130.32
+    },
+    {
+      "source": "Hub_7",
+      "target": "Hub_15",
+      "distance_km": 191.36
+    },
+    {
+      "source": "Hub_7",
+      "target": "Hub_16",
+      "distance_km": 165.33
+    },
+    {
+      "source": "Hub_8",
+      "target": "Hub_22",
+      "distance_km": 199.27
+    },
+    {
+      "source": "Hub_8",
+      "target": "Hub_21",
+      "distance_km": 229.4
+    },
+    {
+      "source": "Hub_8",
+      "target": "Hub_14",
+      "distance_km": 234.18
+    },
+    {
+      "source": "Hub_8",
+      "target": "Hub_9",
+      "distance_km": 247.73
+    },
+    {
+      "source": "Hub_9",
+      "target": "Hub_18",
+      "distance_km": 239.31
+    },
+    {
+      "source": "Hub_9",
+      "target": "Hub_14",
+      "distance_km": 313.48
+    },
+    {
+      "source": "Hub_10",
+      "target": "Hub_12",
+      "distance_km": 117.78
+    },
+    {
+      "source": "Hub_10",
+      "target": "Hub_23",
+      "distance_km": 135.49
+    },
+    {
+      "source": "Hub_10",
+      "target": "Hub_11",
+      "distance_km": 169.82
+    },
+    {
+      "source": "Hub_11",
+      "target": "Hub_23",
+      "distance_km": 135.15
+    },
+    {
+      "source": "Hub_11",
+      "target": "Hub_24",
+      "distance_km": 144.63
+    },
+    {
+      "source": "Hub_11",
+      "target": "Hub_19",
+      "distance_km": 257.98
+    },
+    {
+      "source": "Hub_12",
+      "target": "Hub_13",
+      "distance_km": 118.02
+    },
+    {
+      "source": "Hub_12",
+      "target": "Hub_23",
+      "distance_km": 221.36
+    },
+    {
+      "source": "Hub_13",
+      "target": "Hub_24",
+      "distance_km": 76.83
+    },
+    {
+      "source": "Hub_13",
+      "target": "Hub_14",
+      "distance_km": 78.37
+    },
+    {
+      "source": "Hub_13",
+      "target": "Hub_18",
+      "distance_km": 163.69
+    },
+    {
+      "source": "Hub_13",
+      "target": "Hub_21",
+      "distance_km": 81.51
+    },
+    {
+      "source": "Hub_13",
+      "target": "Hub_22",
+      "distance_km": 143.8
+    },
+    {
+      "source": "Hub_14",
+      "target": "Hub_21",
+      "distance_km": 46.44
+    },
+    {
+      "source": "Hub_14",
+      "target": "Hub_22",
+      "distance_km": 111.24
+    },
+    {
+      "source": "Hub_14",
+      "target": "Hub_18",
+      "distance_km": 118.03
+    },
+    {
+      "source": "Hub_15",
+      "target": "Hub_16",
+      "distance_km": 48.5
+    },
+    {
+      "source": "Hub_15",
+      "target": "Hub_17",
+      "distance_km": 150.88
+    },
+    {
+      "source": "Hub_15",
+      "target": "Hub_20",
+      "distance_km": 152.52
+    },
+    {
+      "source": "Hub_16",
+      "target": "Hub_20",
+      "distance_km": 110.27
+    },
+    {
+      "source": "Hub_16",
+      "target": "Hub_17",
+      "distance_km": 161.62
+    },
+    {
+      "source": "Hub_19",
+      "target": "Hub_22",
+      "distance_km": 221.31
+    },
+    {
+      "source": "Hub_19",
+      "target": "Hub_24",
+      "distance_km": 224.11
+    },
+    {
+      "source": "Hub_21",
+      "target": "Hub_22",
+      "distance_km": 69.56
+    }
+  ]
+}

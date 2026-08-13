@@ -1,0 +1,74 @@
+[
+  {
+    "warehouse_id": 1,
+    "name": "ColdStorage_Hub_12",
+    "node": "Hub_12",
+    "latitude": 15.54570022096243,
+    "longitude": 78.24135877373223,
+    "storage_capacity": 86,
+    "is_available": true
+  },
+  {
+    "warehouse_id": 2,
+    "name": "ColdStorage_Hub_4",
+    "node": "Hub_4",
+    "latitude": 15.772664678856318,
+    "longitude": 78.16034804811662,
+    "storage_capacity": 140,
+    "is_available": true
+  },
+  {
+    "warehouse_id": 3,
+    "name": "ColdStorage_Hub_16",
+    "node": "Hub_16",
+    "latitude": 14.26431984366089,
+    "longitude": 75.07115702416527,
+    "storage_capacity": 213,
+    "is_available": true
+  },
+  {
+    "warehouse_id": 4,
+    "name": "ColdStorage_Hub_10",
+    "node": "Hub_10",
+    "latitude": 14.590589171191926,
+    "longitude": 78.7155468799479,
+    "storage_capacity": 273,
+    "is_available": true
+  },
+  {
+    "warehouse_id": 5,
+    "name": "ColdStorage_Hub_8",
+    "node": "Hub_8",
+    "latitude": 19.0536078376278,
+    "longitude": 76.7673052950204,
+    "storage_capacity": 68,
+    "is_available": true
+  },
+  {
+    "warehouse_id": 6,
+    "name": "ColdStorage_Hub_7",
+    "node": "Hub_7",
+    "latitude": 14.39190212679517,
+    "longitude": 76.60008969657169,
+    "storage_capacity": 239,
+    "is_available": true
+  },
+  {
+    "warehouse_id": 7,
+    "name": "ColdStorage_Hub_15",
+    "node": "Hub_15",
+    "latitude": 13.855758275689194,
+    "longitude": 74.91380429326682,
+    "storage_capacity": 147,
+    "is_available": true
+  },
+  {
+    "warehouse_id": 8,
+    "name": "ColdStorage_Hub_17",
+    "node": "Hub_17",
+    "latitude": 13.291905566313181,
+    "longitude": 76.1835149977583,
+    "storage_capacity": 295,
+    "is_available": true
+  }
+]
