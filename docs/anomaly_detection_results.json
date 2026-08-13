@@ -1,0 +1,29 @@
+{
+  "precision": 0.5122,
+  "recall": 0.913,
+  "f1": 0.6562,
+  "confusion_matrix": [
+    [
+      7071,
+      60
+    ],
+    [
+      6,
+      63
+    ]
+  ],
+  "rule_only_catches": 63,
+  "isoforest_additional_catches": 0,
+  "total_real_faults_test_set": 69,
+  "rule_thresholds": {
+    "temp_range_c": [
+      -25.0,
+      60.0
+    ],
+    "humidity_range_pct": [
+      0.0,
+      100.0
+    ],
+    "stuck_window_steps": 3
+  }
+}
