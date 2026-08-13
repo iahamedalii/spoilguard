@@ -5,7 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_socketio import SocketIO
 
 db = SQLAlchemy()
-socketio = SocketIO(cors_allowed_origins="*")
+socketio = SocketIO(cors_allowed_origins="*", async_mode="threading")
 
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",
@@ -23,7 +23,26 @@ def create_app():
     db.init_app(app)
     socketio.init_app(app)
 
-    # Blueprints are registered in Milestone 9 (Backend API). Milestone 3
-    # scope is the schema/models/migrations only.
+    from app.routes.auth import auth_bp
+    from app.routes.shipments import shipments_bp
+    from app.routes.sensor_data import sensor_bp
+    from app.routes.predictions import predictions_bp
+    from app.routes.warehouses import warehouses_bp
+    from app.routes.routing import routing_bp
+    from app.routes.alerts import alerts_bp
+    from app.routes.model_metrics import metrics_bp
+
+    app.register_blueprint(auth_bp, url_prefix="/api/auth")
+    app.register_blueprint(shipments_bp, url_prefix="/api")
+    app.register_blueprint(sensor_bp, url_prefix="/api")
+    app.register_blueprint(predictions_bp, url_prefix="/api")
+    app.register_blueprint(warehouses_bp, url_prefix="/api")
+    app.register_blueprint(routing_bp, url_prefix="/api")
+    app.register_blueprint(alerts_bp, url_prefix="/api")
+    app.register_blueprint(metrics_bp, url_prefix="/api")
+
+    @app.route("/api/health", methods=["GET"])
+    def health():
+        return {"status": "ok"}
 
     return app
