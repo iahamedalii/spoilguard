@@ -23,6 +23,9 @@ def create_app():
     db.init_app(app)
     socketio.init_app(app)
 
+    from app.services.logging_service import configure_logging
+    configure_logging(app)
+
     from app.routes.auth import auth_bp
     from app.routes.shipments import shipments_bp
     from app.routes.sensor_data import sensor_bp
@@ -40,6 +43,20 @@ def create_app():
     app.register_blueprint(routing_bp, url_prefix="/api")
     app.register_blueprint(alerts_bp, url_prefix="/api")
     app.register_blueprint(metrics_bp, url_prefix="/api")
+
+    import yaml
+    from pathlib import Path
+    from flask_swagger_ui import get_swaggerui_blueprint
+
+    @app.route("/api/openapi.json")
+    def openapi_spec():
+        spec_path = Path(__file__).resolve().parent.parent / "openapi.yaml"
+        with open(spec_path) as f:
+            spec = yaml.safe_load(f)
+        return spec
+
+    swaggerui_bp = get_swaggerui_blueprint("/api/docs", "/api/openapi.json", config={"app_name": "ColdChain Digital Twin API"})
+    app.register_blueprint(swaggerui_bp, url_prefix="/api/docs")
 
     @app.route("/api/health", methods=["GET"])
     def health():

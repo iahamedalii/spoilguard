@@ -24,9 +24,9 @@ class SensorReading(db.Model):
     __tablename__ = "sensor_readings"
 
     reading_id = db.Column(db.Integer, primary_key=True)
-    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"))
+    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"), index=True)
     sensor_id = db.Column(db.String(20))
-    timestamp = db.Column(db.DateTime, nullable=False)
+    timestamp = db.Column(db.DateTime, nullable=False, index=True)
     temperature_c = db.Column(db.Float)
     humidity_pct = db.Column(db.Float)
     light_lux = db.Column(db.Float)
@@ -38,13 +38,13 @@ class Prediction(db.Model):
     __tablename__ = "predictions"
 
     prediction_id = db.Column(db.Integer, primary_key=True)
-    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"))
+    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"), index=True)
     spoilage_risk = db.Column(db.Float)
     uncertainty = db.Column(db.Float)
     confidence_level = db.Column(db.String(10))
     explanation = db.Column(db.Text)
     model_version = db.Column(db.String(50))
-    prediction_timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    prediction_timestamp = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
 
 class Warehouse(db.Model):
@@ -62,7 +62,7 @@ class Route(db.Model):
     __tablename__ = "routes"
 
     route_id = db.Column(db.Integer, primary_key=True)
-    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"))
+    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"), index=True)
     original_destination = db.Column(db.String(100))
     recommended_destination = db.Column(db.String(100))
     path = db.Column(db.Text)  # JSON-encoded list of node names
@@ -71,29 +71,29 @@ class Route(db.Model):
     original_eta_minutes = db.Column(db.Integer)
     risk_reduction_pct = db.Column(db.Float)
     status = db.Column(db.String(20), default="proposed")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
 
 class Alert(db.Model):
     __tablename__ = "alerts"
 
     alert_id = db.Column(db.Integer, primary_key=True)
-    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"))
+    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"), index=True)
     alert_type = db.Column(db.String(20))
     risk_level = db.Column(db.String(10))
     uncertainty_level = db.Column(db.String(10))
     action_taken = db.Column(db.String(20))
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
 
 class ShipmentEvent(db.Model):
     __tablename__ = "shipment_events"
 
     event_id = db.Column(db.Integer, primary_key=True)
-    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"))
+    shipment_id = db.Column(db.Integer, db.ForeignKey("shipments.shipment_id"), index=True)
     event_type = db.Column(db.String(30))
     description = db.Column(db.Text)
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
 
 class User(db.Model):

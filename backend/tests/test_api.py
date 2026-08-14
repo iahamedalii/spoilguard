@@ -37,7 +37,9 @@ class TestShipments:
 
         list_resp = client.get("/api/shipments", headers=auth_headers)
         assert list_resp.status_code == 200
-        ids = [s["shipment_id"] for s in list_resp.get_json()]
+        body = list_resp.get_json()
+        assert "items" in body and "total" in body
+        ids = [s["shipment_id"] for s in body["items"]]
         assert shipment_id in ids
 
     def test_shipment_auto_seeds_a_reading(self, client, auth_headers):
@@ -75,7 +77,9 @@ class TestAlerts:
     def test_alerts_list_returns_200(self, client, auth_headers):
         resp = client.get("/api/alerts", headers=auth_headers)
         assert resp.status_code == 200
-        assert isinstance(resp.get_json(), list)
+        body = resp.get_json()
+        assert "items" in body
+        assert isinstance(body["items"], list)
 
 
 class TestWarehouses:

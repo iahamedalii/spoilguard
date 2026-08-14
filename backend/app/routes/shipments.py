@@ -17,12 +17,18 @@ BASELINES = {
 @shipments_bp.route("/shipments", methods=["GET"])
 @require_auth
 def list_shipments():
-    shipments = Shipment.query.order_by(Shipment.created_at.desc()).all()
-    return jsonify([{
-        "shipment_id": s.shipment_id, "cargo_type": s.cargo_type,
-        "source_location": s.source_location, "destination_location": s.destination_location,
-        "status": s.status, "created_at": s.created_at.isoformat() if s.created_at else None,
-    } for s in shipments])
+    page = request.args.get("page", 1, type=int)
+    per_page = min(request.args.get("per_page", 20, type=int), 100)
+    pagination = Shipment.query.order_by(Shipment.created_at.desc()).paginate(page=page, per_page=per_page, error_out=False)
+    return jsonify({
+        "items": [{
+            "shipment_id": s.shipment_id, "cargo_type": s.cargo_type,
+            "source_location": s.source_location, "destination_location": s.destination_location,
+            "status": s.status, "created_at": s.created_at.isoformat() if s.created_at else None,
+        } for s in pagination.items],
+        "page": pagination.page, "per_page": pagination.per_page,
+        "total": pagination.total, "total_pages": pagination.pages,
+    })
 
 
 @shipments_bp.route("/shipments", methods=["POST"])

@@ -8,7 +8,7 @@ export default function Alerts() {
   const [alerts, setAlerts] = useState([]);
 
   useEffect(() => {
-    getAlerts().then(setAlerts).catch(() => {});
+    getAlerts().then((d) => setAlerts(d.items)).catch(() => {});
   }, []);
 
   return (

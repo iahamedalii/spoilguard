@@ -10,8 +10,8 @@ export default function Overview() {
   const liveEvents = useLiveUpdates();
 
   useEffect(() => {
-    getShipments().then(setShipments).catch(() => {});
-    getAlerts().then(setAlerts).catch(() => {});
+    getShipments().then((d) => setShipments(d.items)).catch(() => {});
+    getAlerts().then((d) => setAlerts(d.items)).catch(() => {});
   }, [liveEvents.length]);
 
   const actionCounts = alerts.reduce((acc, a) => {

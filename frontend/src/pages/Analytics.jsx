@@ -8,7 +8,7 @@ export default function Analytics() {
   const [alerts, setAlerts] = useState([]);
 
   useEffect(() => {
-    getAlerts().then(setAlerts).catch(() => {});
+    getAlerts().then((d) => setAlerts(d.items)).catch(() => {});
   }, []);
 
   const counts = alerts.reduce((acc, a) => {

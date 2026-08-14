@@ -1,0 +1,108 @@
+openapi: 3.0.0
+info:
+  title: ColdChain Digital Twin API
+  version: "1.0"
+  description: Uncertainty-aware spoilage prediction and intelligent routing system.
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Log in and receive a JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        "200": { description: Login successful, returns a JWT token }
+        "401": { description: Invalid credentials }
+  /shipments:
+    get:
+      summary: List shipments (paginated)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200": { description: Paginated shipment list }
+    post:
+      summary: Create a shipment (auto-seeds a baseline sensor reading)
+      responses:
+        "201": { description: Shipment created }
+  /shipments/{shipment_id}/events:
+    get:
+      summary: Get the event timeline for a shipment
+      parameters:
+        - { name: shipment_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: List of shipment events }
+  /sensor-data/{shipment_id}:
+    get:
+      summary: Get sensor readings for a shipment
+      parameters:
+        - { name: shipment_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: List of sensor readings }
+  /sensor-data:
+    post:
+      summary: Post a sensor reading (runs the fault check before persisting)
+      responses:
+        "201": { description: Reading persisted, includes is_sensor_fault flag }
+  /predict:
+    post:
+      summary: Run LSTM + MC Dropout prediction, decision engine, and conditional routing
+      responses:
+        "200": { description: Prediction + decision + optional route }
+        "404": { description: Shipment not found }
+  /predictions/{shipment_id}:
+    get:
+      summary: Get prediction history for a shipment
+      parameters:
+        - { name: shipment_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: List of predictions }
+  /decisions/{shipment_id}:
+    get:
+      summary: Get decision (alert) history for a shipment
+      parameters:
+        - { name: shipment_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: List of decisions/alerts }
+  /routes/{shipment_id}:
+    get:
+      summary: Get reroute history for a shipment
+      parameters:
+        - { name: shipment_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: List of routes }
+  /warehouses:
+    get:
+      summary: List all warehouses
+      responses:
+        "200": { description: List of warehouses with capacity/availability }
+  /alerts:
+    get:
+      summary: List recent alerts (paginated)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200": { description: Paginated alert list }
+  /model-metrics:
+    get:
+      summary: Get real model comparison, calibration, and anomaly-detection metrics
+      responses:
+        "200": { description: Model metrics from Milestones 4-6 }
