@@ -14,7 +14,7 @@ import networkx as nx
 from pathlib import Path
 from dataclasses import dataclass
 
-BASE = Path(__file__).resolve().parents[2] if (Path(__file__).resolve().parents[2] / "data").exists() else Path("/home/claude/coldchain-digital-twin")
+BASE = Path(__file__).resolve().parents[3]
 DATA_DIR = BASE / "data" / "processed"
 
 AVG_SPEED_KMH = 45  # assumed average truck speed for ETA calculation

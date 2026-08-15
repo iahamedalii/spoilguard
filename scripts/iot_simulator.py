@@ -9,7 +9,7 @@ with scripted behaviors:
   - "fault" shipments: a scripted sensor malfunction (stuck value or spike)
 
 10-minute real intervals are compressed to REAL_INTERVAL_SEC of wall-clock
-time so a full 60-step, 10-hour shipment simulates in well under a minute.
+time so a full run is watchable but still finishes in a few minutes.
 """
 import json
 import time
@@ -18,8 +18,8 @@ import threading
 import requests
 
 API_BASE = "http://localhost:5000/api"
-REAL_INTERVAL_SEC = 0.4     # wall-clock seconds per simulated 10-min step
-N_TIMESTEPS = 20            # shortened for a fast demo run (real pipeline supports 60)
+REAL_INTERVAL_SEC = 5
+N_TIMESTEPS = 40
 FRUITS = ["Orange", "Pineapple", "Banana", "Tomato"]
 
 RESULTS_LOCK = threading.Lock()
@@ -61,7 +61,7 @@ def simulate_shipment(token, scenario, thread_idx):
     shipment_id = create_shipment(token, fruit)
 
     temp, hum, light, co2 = 23.0, 88.0, 12.0, 360.0
-    fail_start = random.randint(6, 12)
+    fail_start = random.randint(8, 14)
     fault_start = random.randint(12, 14)
     fault_len = random.randint(4, 5)
     fault_type_choice = random.choice(["stuck", "spike"])
@@ -98,10 +98,19 @@ def simulate_shipment(token, scenario, thread_idx):
 
         time.sleep(REAL_INTERVAL_SEC)
 
-        if step >= 11 and (step % 4 == 0 or (scenario == "fault" and fault_start <= step < fault_start + fault_len + 1)):
+        should_predict = (
+            step >= 11 and (
+                step % 4 == 0
+                or (scenario == "fault" and fault_start <= step < fault_start + fault_len + 1)
+                or step == N_TIMESTEPS - 1  # always predict on the final step, so degrading
+                                             # shipments get a chance to fully settle before we stop
+            )
+        )
+        if should_predict:
             pred = predict(token, shipment_id)
             log.append(f"  step={step} temp={send_temp:.1f} fault_flag={result.get('is_sensor_fault')} "
-                       f"-> action={pred.get('action')} risk={pred.get('spoilage_risk')}")
+                       f"-> action={pred.get('action')} risk={pred.get('spoilage_risk')} "
+                       f"uncertainty={pred.get('uncertainty')}")
 
     with RESULTS_LOCK:
         RESULTS.append("\n".join(log))
@@ -110,6 +119,7 @@ def simulate_shipment(token, scenario, thread_idx):
 def main():
     token = login()
     print("Logged in. Starting concurrent simulation of 6 shipments...")
+    print(f"({N_TIMESTEPS} steps x {REAL_INTERVAL_SEC}s = ~{N_TIMESTEPS * REAL_INTERVAL_SEC // 60}m {N_TIMESTEPS * REAL_INTERVAL_SEC % 60}s per shipment)\n")
 
     scenarios = ["stable", "stable", "stable", "degrading", "degrading", "fault"]
     threads = []
