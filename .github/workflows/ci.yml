@@ -39,9 +39,8 @@ jobs:
         working-directory: backend
         run: |
           python -m pip install --upgrade pip
-          pip install flask flask-sqlalchemy flask-cors flask-socketio psycopg2-binary \
-                      alembic python-dotenv pyjwt bcrypt eventlet scikit-learn joblib \
-                      tensorflow-cpu xgboost networkx pandas numpy pytest pytest-cov
+          pip install -r requirements.txt
+          pip install pytest pytest-cov
 
       - name: Apply database migrations
         working-directory: backend
