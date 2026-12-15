@@ -51,6 +51,13 @@ def predict():
     } for r in readings])
     engineered = ml_service.engineer_features(readings_df)
 
+    prior_preds = (
+        Prediction.query.filter_by(shipment_id=shipment_id)
+        .order_by(Prediction.prediction_timestamp.asc(), Prediction.prediction_id.asc())
+        .all()
+    )
+    prior_history = [(p.spoilage_risk, p.uncertainty, False) for p in prior_preds]
+
     spoilage_risk, uncertainty, confidence_level = ml_service.predict_risk(engineered)
 
     prediction = Prediction(
@@ -61,7 +68,9 @@ def predict():
     db.session.add(prediction)
     db.session.flush()
 
-    decision = ml_service.make_decision(spoilage_risk, uncertainty, is_sensor_fault=False)
+    decision = ml_service.make_decision(
+        spoilage_risk, uncertainty, is_sensor_fault=False, prior_history=prior_history
+    )
     alert = Alert(
         shipment_id=shipment_id, alert_type="PREDICTION", risk_level=decision.risk_level,
         uncertainty_level=decision.uncertainty_level, action_taken=decision.action,

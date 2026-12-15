@@ -1,0 +1,33 @@
+{
+  "raw_mc_mean": {
+    "ece": 0.05886660895665132,
+    "brier": 0.018782977162483602,
+    "nll": 0.07703075456233471
+  },
+  "temperature_scaling": {
+    "T": 0.03621969153482295,
+    "T_hit_lower_bound": false,
+    "ece": 0.0036269444441775255,
+    "brier": 0.003683620024214817,
+    "nll": 0.019168506294256902
+  },
+  "isotonic_regression": {
+    "ece": 0.0020836195169408054,
+    "brier": 0.0031678473334337777,
+    "nll": 0.017086107309146847
+  },
+  "interval_68%": {
+    "coverage_of_reference_risk": 0.9391156462585034,
+    "mean_width": 0.04073648899793625
+  },
+  "interval_95%": {
+    "coverage_of_reference_risk": 0.9872448979591837,
+    "mean_width": 0.07984352111816406
+  },
+  "uncertainty_quality": {
+    "spearman_kappa_vs_abs_error": 0.8768550579720753,
+    "auroc_kappa_detects_error_gt_0.1": 0.9309600862998921,
+    "share_of_windows_with_error_gt_0.1": 0.001530612244897959,
+    "mean_abs_error": 0.006876880768686533
+  }
+}

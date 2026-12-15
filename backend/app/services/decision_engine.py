@@ -26,6 +26,9 @@ RISK_HIGH_MIN = 0.60
 UNCERTAINTY_LOW_MAX = 0.0014
 UNCERTAINTY_HIGH_MIN = 0.0254
 
+HYSTERESIS_ENTER_M = 2
+HYSTERESIS_EXIT_K = 2
+
 DECISION_MATRIX = {
     # (risk_level, uncertainty_level) -> action
     ("HIGH", "LOW"): "REROUTE",
@@ -90,3 +93,79 @@ def decide(spoilage_risk: float, uncertainty: float, is_sensor_fault: bool) -> D
         action=action,
         event_description=descriptions[action],
     )
+
+
+def hysteresis_state(history, enter_m=HYSTERESIS_ENTER_M, exit_k=HYSTERESIS_EXIT_K):
+    """Replay (in_reroute, enter_run, exit_run) over chronological
+    (spoilage_risk, uncertainty, is_sensor_fault) readings.
+
+    Entry requires M consecutive non-faulty readings with risk >= 0.60 and
+    uncertainty <= 0.0014. Once in REROUTE, exit requires K consecutive
+    non-faulty readings with risk < 0.60 (uncertainty is ignored).
+    Sensor faults carry no information and hold the current state.
+    """
+    in_reroute = False
+    enter_run = 0
+    exit_run = 0
+    for risk, unc, is_fault in history:
+        if is_fault:
+            continue
+        high = risk >= RISK_HIGH_MIN
+        confident_high = high and (unc <= UNCERTAINTY_LOW_MAX)
+        if not in_reroute:
+            enter_run = enter_run + 1 if confident_high else 0
+            if enter_run >= enter_m:
+                in_reroute = True
+                exit_run = 0
+        else:
+            exit_run = exit_run + 1 if not high else 0
+            if exit_run >= exit_k:
+                in_reroute = False
+                enter_run = 0
+    return in_reroute, enter_run, exit_run
+
+
+def decide_with_hysteresis(
+    spoilage_risk: float,
+    uncertainty: float,
+    is_sensor_fault: bool,
+    prior_history=(),
+    enter_m: int = HYSTERESIS_ENTER_M,
+    exit_k: int = HYSTERESIS_EXIT_K,
+) -> Decision:
+    """Apply the asymmetric hysteresis rule (M=2 entry, K=2 exit) on top of decide()."""
+    if is_sensor_fault:
+        return decide(spoilage_risk, uncertainty, is_sensor_fault=True)
+
+    base = decide(spoilage_risk, uncertainty, is_sensor_fault=False)
+    now_in_reroute, enter_run, _ = hysteresis_state(
+        list(prior_history) + [(spoilage_risk, uncertainty, False)],
+        enter_m=enter_m,
+        exit_k=exit_k,
+    )
+
+    if now_in_reroute:
+        if base.action != "REROUTE":
+            return Decision(
+                risk_level=base.risk_level,
+                uncertainty_level=base.uncertainty_level,
+                action="REROUTE",
+                event_description=(
+                    f"Hysteresis maintaining REROUTE (risk={spoilage_risk:.2f}, "
+                    f"uncertainty={uncertainty:.4f}; requires K={exit_k} readings < {RISK_HIGH_MIN:.2f} to exit)."
+                ),
+            )
+        return base
+
+    if base.action == "REROUTE":
+        return Decision(
+            risk_level=base.risk_level,
+            uncertainty_level=base.uncertainty_level,
+            action="WARN",
+            event_description=(
+                f"Risk={base.risk_level} ({spoilage_risk:.2f}), uncertainty={base.uncertainty_level} "
+                f"-- hysteresis {enter_run}/{enter_m} before automatic reroute."
+            ),
+        )
+
+    return base

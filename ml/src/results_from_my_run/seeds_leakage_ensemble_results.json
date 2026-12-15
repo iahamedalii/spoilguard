@@ -1,0 +1,70 @@
+{
+  "full_features_over_seeds": {
+    "test_rmse": {
+      "mean": 0.025583498985802255,
+      "std": 0.003936458541242041
+    },
+    "test_accuracy": {
+      "mean": 0.9952721088435375,
+      "std": 0.0017390235416549814
+    },
+    "test_roc_auc": {
+      "mean": 0.9994990172462204,
+      "std": 0.0002508009882848245
+    },
+    "ece_mc_mean": {
+      "mean": 0.05930153330734165,
+      "std": 0.0021658893796081677
+    }
+  },
+  "full_features_epochs": [
+    17,
+    25,
+    22,
+    25,
+    25
+  ],
+  "without_delay_and_distance_over_seeds": {
+    "test_rmse": {
+      "mean": 0.027692854219320894,
+      "std": 0.002783850949465341
+    },
+    "test_accuracy": {
+      "mean": 0.9946938775510205,
+      "std": 0.0011753164995354387
+    },
+    "test_roc_auc": {
+      "mean": 0.9994082196639426,
+      "std": 0.0001956242224021559
+    },
+    "ece_mc_mean": {
+      "mean": 0.05981638100153456,
+      "std": 0.0013877046403859884
+    }
+  },
+  "without_delay_and_distance_epochs": [
+    18,
+    23,
+    25,
+    19,
+    22
+  ],
+  "mc_dropout_single_model_30_passes": {
+    "ece": 0.05701789057474634,
+    "brier": 0.019159187427312294,
+    "nll": 0.07893022043891741,
+    "accuracy": 0.992687074829932,
+    "spearman_uncertainty_vs_abs_error": 0.8389136199375054,
+    "interval_95_coverage_of_reference_risk": 0.9787414965986394,
+    "mean_uncertainty": 0.025616273283958435
+  },
+  "deep_ensemble_5_models": {
+    "ece": 0.056099740965260186,
+    "brier": 0.018295630344873474,
+    "nll": 0.07295567611997728,
+    "accuracy": 0.9962585034013606,
+    "spearman_uncertainty_vs_abs_error": 0.8256195025490826,
+    "interval_95_coverage_of_reference_risk": 0.3596938775510204,
+    "mean_uncertainty": 0.0041679455898702145
+  }
+}

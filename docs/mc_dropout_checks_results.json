@@ -1,0 +1,112 @@
+{
+  "a_action_agreement_with_100_pass_reference": {
+    "10": 0.8901360544217687,
+    "30": 0.8988095238095238,
+    "50": 0.9039115646258503,
+    "100": 0.9168367346938775
+  },
+  "b_kappa_band_share_by_fruit": {
+    "Banana": {
+      "LOW": 0.2571428571428571,
+      "MEDIUM": 0.47210884353741495,
+      "HIGH": 0.2707482993197279
+    },
+    "Orange": {
+      "LOW": 0.1602418745275888,
+      "MEDIUM": 0.2161753590325019,
+      "HIGH": 0.6235827664399093
+    },
+    "Pineapple": {
+      "LOW": 0.2920478536242083,
+      "MEDIUM": 0.3525686136523575,
+      "HIGH": 0.3553835327234342
+    },
+    "Tomato": {
+      "LOW": 0.47058823529411764,
+      "MEDIUM": 0.4135654261704682,
+      "HIGH": 0.11584633853541416
+    }
+  },
+  "c_ece_by_fruit": {
+    "Banana": 0.03916206764386727,
+    "Orange": 0.12537983149988402,
+    "Pineapple": 0.0717338613122387,
+    "Tomato": 0.014569226123833086
+  },
+  "b_kappa_band_share_fault_vs_clean_windows": {
+    "fault": {
+      "LOW": 0.43137254901960786,
+      "MEDIUM": 0.47058823529411764,
+      "HIGH": 0.09803921568627451
+    },
+    "clean": {
+      "LOW": 0.3031394750386001,
+      "MEDIUM": 0.3681592039800995,
+      "HIGH": 0.3287013209813004
+    }
+  },
+  "b_kappa_band_share_under_noise": {
+    "0.0": {
+      "LOW": 0.30425170068027213,
+      "MEDIUM": 0.36904761904761907,
+      "HIGH": 0.32670068027210886
+    },
+    "0.25": {
+      "LOW": 0.3062925170068027,
+      "MEDIUM": 0.3465986394557823,
+      "HIGH": 0.34710884353741495
+    },
+    "0.5": {
+      "LOW": 0.2988095238095238,
+      "MEDIUM": 0.3329931972789116,
+      "HIGH": 0.3681972789115646
+    },
+    "1.0": {
+      "LOW": 0.2976190476190476,
+      "MEDIUM": 0.32789115646258504,
+      "HIGH": 0.37448979591836734
+    }
+  },
+  "d_threshold_sensitivity": {
+    "risk_unc_unc_lo_0.0007": {
+      "flips_per_shipment": 3.4583333333333335,
+      "route_computations(episodes)": 217,
+      "recall_vs_reference_label": 0.3267008985879333
+    },
+    "risk_unc_hyst_unc_lo_0.0007": {
+      "flips_per_shipment": 0.25,
+      "route_computations(episodes)": 30,
+      "recall_vs_reference_label": 0.46662387676508343
+    },
+    "risk_unc_unc_lo_0.0014": {
+      "flips_per_shipment": 3.2583333333333333,
+      "route_computations(episodes)": 205,
+      "recall_vs_reference_label": 0.3870346598202824
+    },
+    "risk_unc_hyst_unc_lo_0.0014": {
+      "flips_per_shipment": 0.25,
+      "route_computations(episodes)": 30,
+      "recall_vs_reference_label": 0.5224646983311938
+    },
+    "risk_unc_unc_lo_0.0028": {
+      "flips_per_shipment": 2.941666666666667,
+      "route_computations(episodes)": 187,
+      "recall_vs_reference_label": 0.43517329910141206
+    },
+    "risk_unc_hyst_unc_lo_0.0028": {
+      "flips_per_shipment": 0.25,
+      "route_computations(episodes)": 30,
+      "recall_vs_reference_label": 0.5481386392811296
+    },
+    "risk_unc_unc_lo_0.0056": {
+      "flips_per_shipment": 2.2666666666666666,
+      "route_computations(episodes)": 148,
+      "recall_vs_reference_label": 0.49743260590500643
+    },
+    "risk_unc_hyst_unc_lo_0.0056": {
+      "flips_per_shipment": 0.25,
+      "route_computations(episodes)": 30,
+      "recall_vs_reference_label": 0.5558408215661104
+    }
+  }
+}

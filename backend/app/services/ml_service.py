@@ -19,8 +19,8 @@ ML_MODELS = BASE / "ml" / "models"
 DATA_DIR = BASE / "data" / "processed"
 
 sys.path.insert(0, str(ML_SRC))
-from mc_dropout import load_mc_model, mc_dropout_predict, classify_confidence  # noqa: E402
-from app.services.decision_engine import decide  # noqa: E402
+from mc_dropout import load_mc_model, mc_dropout_predict, mc_dropout_predict_fast, classify_confidence  # noqa: E402
+from app.services.decision_engine import decide, decide_with_hysteresis  # noqa: E402
 from app.services.routing import load_graph, load_warehouses, find_best_reroute  # noqa: E402
 
 NUMERIC = [
@@ -53,6 +53,8 @@ def _lazy_load():
         _transport_graph = load_graph()
         _warehouses = load_warehouses()
         _reference_clf = joblib.load(ML_MODELS / "reference_classifier.joblib")
+        # warm-up: build the compiled batched MC Dropout function once, so the first live request is not slow
+        mc_dropout_predict_fast(_lstm_model, np.zeros((1, WINDOW, len(_feature_cols)), dtype=np.float32), MC_PASSES)
 
 
 def engineer_features(readings_df):
@@ -122,15 +124,17 @@ def predict_risk(engineered_window_df):
         df[f"fruit_{fruit}"] = (df["fruit_type"] == fruit).astype(float)
 
     X = df[_feature_cols].values.reshape(1, WINDOW, len(_feature_cols)).astype(np.float32)
-    mean_risk, uncertainty, _ = mc_dropout_predict(_lstm_model, X, n_passes=MC_PASSES)
+    mean_risk, uncertainty, _ = mc_dropout_predict_fast(_lstm_model, X, n_passes=MC_PASSES)
 
     low_thresh, high_thresh = 0.0014, 0.0254
     confidence = classify_confidence(uncertainty, low_thresh, high_thresh)[0]
     return float(mean_risk[0]), float(uncertainty[0]), str(confidence)
 
 
-def make_decision(spoilage_risk, uncertainty, is_sensor_fault):
-    return decide(spoilage_risk, uncertainty, is_sensor_fault)
+def make_decision(spoilage_risk, uncertainty, is_sensor_fault, prior_history=None):
+    if prior_history is None:
+        return decide(spoilage_risk, uncertainty, is_sensor_fault)
+    return decide_with_hysteresis(spoilage_risk, uncertainty, is_sensor_fault, prior_history)
 
 
 def get_reroute(current_node, original_destination_node):

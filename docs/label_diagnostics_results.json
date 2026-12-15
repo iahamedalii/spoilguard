@@ -1,0 +1,23 @@
+{
+  "a_label_equals_reference_on_current_readings": {
+    "label_agreement": 1.0,
+    "max_abs_risk_diff": 7.438494264988549e-15
+  },
+  "b_current_readings_only_xgboost": {
+    "accuracy": 0.9930555555555556,
+    "auc": 0.999867537958252
+  },
+  "c_lstm_accuracy": {
+    "train": 0.9961734693877551,
+    "val": 0.9972789115646259,
+    "test": 0.9959183673469387
+  },
+  "c_lstm_test_accuracy_bootstrap_95ci_over_shipments": [
+    0.9938775510204081,
+    0.9977891156462585
+  ],
+  "d_shuffled_label_control": {
+    "test_accuracy": 0.7329931972789115,
+    "share_spoiled_in_test": 0.26700680272108845
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "current_30_sequential_calls": {
+    "median_ms": 1416.3091644999781,
+    "p95_ms": 1507.6903645499613,
+    "p99_ms": 1603.5956232100416,
+    "speedup_vs_current": 1.0
+  },
+  "batched_one_call_eager": {
+    "median_ms": 47.5273695000169,
+    "p95_ms": 52.51050799991503,
+    "p99_ms": 68.58330821993142,
+    "speedup_vs_current": 29.799864360249824
+  },
+  "batched_one_call_tf_function": {
+    "median_ms": 1.671360500040464,
+    "p95_ms": 1.831495150037199,
+    "p99_ms": 2.876148359976009,
+    "speedup_vs_current": 847.3989689631225
+  },
+  "equivalence": {
+    "mean_abs_diff_of_risk": 0.004275297782032794,
+    "mean_uncertainty_sequential": 0.01745554344239887,
+    "mean_uncertainty_batched": 0.016974851940115818
+  }
+}

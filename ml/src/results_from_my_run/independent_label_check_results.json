@@ -1,0 +1,26 @@
+{
+  "t_ref_per_fruit": {
+    "Banana": 26.0,
+    "Orange": 23.0,
+    "Pineapple": 24.0,
+    "Tomato": 26.0
+  },
+  "Q10=2": {
+    "n_readings": 5341,
+    "spearman_reference_risk_vs_damage": 0.5076455788538813,
+    "spearman_model_risk_vs_damage": 0.5049994909912081,
+    "auroc_model_risk_for_damage_gt_1h": 0.9546592155564642,
+    "share_damage_gt_1h": 0.057292641827373154,
+    "auroc_model_risk_for_damage_gt_5h": 0.9134363944008614,
+    "share_damage_gt_5h": 0.0041190788241902265
+  },
+  "Q10=3": {
+    "n_readings": 5341,
+    "spearman_reference_risk_vs_damage": 0.5076820504724867,
+    "spearman_model_risk_vs_damage": 0.5050399954505678,
+    "auroc_model_risk_for_damage_gt_1h": 0.9656038350776848,
+    "share_damage_gt_1h": 0.07601572739187418,
+    "auroc_model_risk_for_damage_gt_5h": 0.9320265756905173,
+    "share_damage_gt_5h": 0.020969855832241154
+  }
+}

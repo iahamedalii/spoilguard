@@ -1,0 +1,33 @@
+{
+  "predict_endpoint_latency": {
+    "median_ms": 24.76,
+    "p95_ms": 28.48,
+    "p99_ms": 41.27,
+    "min_ms": 23.07,
+    "max_ms": 41.27,
+    "mean_ms": 25.32
+  },
+  "routing_path_endpoint_latency": {
+    "median_ms": 4.97,
+    "p95_ms": 6.5,
+    "p99_ms": 55.29,
+    "min_ms": 4.6,
+    "max_ms": 55.29,
+    "mean_ms": 6.0
+  },
+  "postgresql_query_latency": {
+    "median_ms": 0.2,
+    "p95_ms": 0.33,
+    "p99_ms": 52.52,
+    "min_ms": 0.19,
+    "max_ms": 52.52,
+    "mean_ms": 1.09
+  },
+  "throughput_under_load": {
+    "concurrent_threads": 5,
+    "requests_per_thread": 4,
+    "total_requests": 20,
+    "elapsed_seconds": 0.569,
+    "throughput_req_per_sec": 35.15
+  }
+}

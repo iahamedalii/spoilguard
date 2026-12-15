@@ -96,3 +96,30 @@ class TestModelMetrics:
         data = resp.get_json()
         assert "model_comparison" in data
         assert "lstm" in data["model_comparison"]
+
+
+class TestPredictHysteresis:
+    def test_predict_endpoint_applies_m2_k2_hysteresis(self, client, auth_headers, monkeypatch):
+        from app.services import ml_service
+
+        s = client.post("/api/shipments", headers=auth_headers, json={
+            "cargo_type": "Orange", "source_location": "Hub_0", "destination_location": "Hub_5",
+        }).get_json()
+        client.post("/api/sensor-data", headers=auth_headers, json={
+            "shipment_id": s["shipment_id"], "temperature_c": 30.0, "humidity_pct": 95.0, "light_lux": 20.0, "co2_ppm": 400.0,
+        })
+
+        seq = iter([
+            (0.95, 0.0005, "HIGH"),
+            (0.96, 0.0004, "HIGH"),
+            (0.92, 0.0500, "LOW"),
+            (0.30, 0.0004, "HIGH"),
+            (0.25, 0.0004, "HIGH"),
+        ])
+        monkeypatch.setattr(ml_service, "predict_risk", lambda _df: next(seq))
+
+        actions = [
+            client.post("/api/predict", headers=auth_headers, json={"shipment_id": s["shipment_id"]}).get_json()["action"]
+            for _ in range(5)
+        ]
+        assert actions == ["WARN", "REROUTE", "REROUTE", "REROUTE", "NORMAL"]

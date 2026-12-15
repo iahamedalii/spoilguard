@@ -15,8 +15,12 @@ export default function Login() {
     try {
       await login(username, password);
       navigate("/");
-    } catch {
-      setError("Invalid credentials");
+    } catch (err) {
+      if (err.response?.status === 401) {
+        setError("Invalid credentials");
+      } else {
+        setError("Unable to connect to the backend. Please start the API and try again.");
+      }
     }
   };
 

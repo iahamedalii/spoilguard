@@ -1,0 +1,276 @@
+{
+  "policies": {
+    "1. risk-only (paper baseline)": {
+      "reroute_readings": [
+        1430.0,
+        1.6733200530681511
+      ],
+      "route_computations(episodes)": [
+        128.0,
+        1.0954451150103321
+      ],
+      "flips_per_shipment": [
+        1.725,
+        0.018257418583505554
+      ],
+      "shipments_rerouted": [
+        55.0,
+        0.0
+      ],
+      "precision_vs_reference_label": [
+        1.0,
+        0.0
+      ],
+      "recall_vs_reference_label": [
+        0.9178433889602055,
+        0.0010740180058203908
+      ],
+      "mean_detection_delay_steps": [
+        1.1381818181818182,
+        0.03170108322575034
+      ],
+      "spoiled_shipments_never_rerouted": [
+        8.0,
+        0.0
+      ]
+    },
+    "2. risk + uncertainty (paper engine)": {
+      "reroute_readings": [
+        595.2,
+        12.204917041913886
+      ],
+      "route_computations(episodes)": [
+        214.0,
+        10.059821071967434
+      ],
+      "flips_per_shipment": [
+        3.4033333333333338,
+        0.1560448653432723
+      ],
+      "shipments_rerouted": [
+        30.0,
+        0.0
+      ],
+      "precision_vs_reference_label": [
+        1.0,
+        0.0
+      ],
+      "recall_vs_reference_label": [
+        0.382028241335045,
+        0.007833707985824065
+      ],
+      "mean_detection_delay_steps": [
+        8.466666666666667,
+        0.12995725793078636
+      ],
+      "spoiled_shipments_never_rerouted": [
+        33.0,
+        0.0
+      ]
+    },
+    "3. risk-only + hysteresis": {
+      "reroute_readings": [
+        1420.6,
+        2.939387691339814
+      ],
+      "route_computations(episodes)": [
+        75.0,
+        0.6324555320336759
+      ],
+      "flips_per_shipment": [
+        0.9416666666666667,
+        0.010540925533894595
+      ],
+      "shipments_rerouted": [
+        50.2,
+        0.4
+      ],
+      "precision_vs_reference_label": [
+        0.9625517074813368,
+        0.0004704797814465878
+      ],
+      "recall_vs_reference_label": [
+        0.8699614890885752,
+        0.001551097044107093
+      ],
+      "mean_detection_delay_steps": [
+        3.0869803921568626,
+        0.0975162207152017
+      ],
+      "spoiled_shipments_never_rerouted": [
+        12.8,
+        0.39999999999999997
+      ]
+    },
+    "4. risk + uncertainty + hysteresis": {
+      "reroute_readings": [
+        804.2,
+        8.084553172563094
+      ],
+      "route_computations(episodes)": [
+        30.0,
+        0.0
+      ],
+      "flips_per_shipment": [
+        0.25,
+        0.0
+      ],
+      "shipments_rerouted": [
+        30.0,
+        0.0
+      ],
+      "precision_vs_reference_label": [
+        0.9900512230898381,
+        9.974710030342715e-05
+      ],
+      "recall_vs_reference_label": [
+        0.5065468549422336,
+        0.005189058518975022
+      ],
+      "mean_detection_delay_steps": [
+        11.66,
+        0.269485105752103
+      ],
+      "spoiled_shipments_never_rerouted": [
+        33.0,
+        0.0
+      ]
+    },
+    "alert_coverage_of_paper_engine": {
+      "spoiled_shipments": 63.0,
+      "warn_or_reroute_coverage": 0.526984126984127,
+      "warn_or_reroute_mean_delay_steps": 5.188981729055259,
+      "monitor_warn_or_reroute_coverage": 1.0,
+      "monitor_warn_or_reroute_mean_delay_steps": 0.0
+    }
+  },
+  "sensitivity": [
+    {
+      "risk_hi": 0.5,
+      "unc_lo": 0.0007,
+      "risk+unc_flips_per_ship": 3.6166666666666663,
+      "risk+unc_episodes": 225.4,
+      "risk+unc_recall": 0.32015404364569966,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.4680359435173299
+    },
+    {
+      "risk_hi": 0.5,
+      "unc_lo": 0.0014,
+      "risk+unc_flips_per_ship": 3.4033333333333338,
+      "risk+unc_episodes": 214.0,
+      "risk+unc_recall": 0.382028241335045,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.5065468549422336
+    },
+    {
+      "risk_hi": 0.5,
+      "unc_lo": 0.0028,
+      "risk+unc_flips_per_ship": 3.17,
+      "risk+unc_episodes": 201.4,
+      "risk+unc_recall": 0.4260590500641849,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.5323491655969191
+    },
+    {
+      "risk_hi": 0.5,
+      "unc_lo": 0.0056,
+      "risk+unc_flips_per_ship": 2.4,
+      "risk+unc_episodes": 157.0,
+      "risk+unc_recall": 0.49101412066752237,
+      "risk+unc+hyst_flips_per_ship": 0.2533333333333333,
+      "risk+unc+hyst_episodes": 30.2,
+      "risk+unc+hyst_recall": 0.554813863928113
+    },
+    {
+      "risk_hi": 0.6,
+      "unc_lo": 0.0007,
+      "risk+unc_flips_per_ship": 3.6166666666666663,
+      "risk+unc_episodes": 225.4,
+      "risk+unc_recall": 0.32015404364569966,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.4680359435173299
+    },
+    {
+      "risk_hi": 0.6,
+      "unc_lo": 0.0014,
+      "risk+unc_flips_per_ship": 3.4033333333333338,
+      "risk+unc_episodes": 214.0,
+      "risk+unc_recall": 0.382028241335045,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.5065468549422336
+    },
+    {
+      "risk_hi": 0.6,
+      "unc_lo": 0.0028,
+      "risk+unc_flips_per_ship": 3.17,
+      "risk+unc_episodes": 201.4,
+      "risk+unc_recall": 0.4260590500641849,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.5323491655969191
+    },
+    {
+      "risk_hi": 0.6,
+      "unc_lo": 0.0056,
+      "risk+unc_flips_per_ship": 2.4,
+      "risk+unc_episodes": 157.0,
+      "risk+unc_recall": 0.49101412066752237,
+      "risk+unc+hyst_flips_per_ship": 0.2533333333333333,
+      "risk+unc+hyst_episodes": 30.2,
+      "risk+unc+hyst_recall": 0.5545571245186137
+    },
+    {
+      "risk_hi": 0.7,
+      "unc_lo": 0.0007,
+      "risk+unc_flips_per_ship": 3.6166666666666663,
+      "risk+unc_episodes": 225.4,
+      "risk+unc_recall": 0.32015404364569966,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.4680359435173299
+    },
+    {
+      "risk_hi": 0.7,
+      "unc_lo": 0.0014,
+      "risk+unc_flips_per_ship": 3.4033333333333338,
+      "risk+unc_episodes": 214.0,
+      "risk+unc_recall": 0.382028241335045,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.5065468549422336
+    },
+    {
+      "risk_hi": 0.7,
+      "unc_lo": 0.0028,
+      "risk+unc_flips_per_ship": 3.17,
+      "risk+unc_episodes": 201.4,
+      "risk+unc_recall": 0.4260590500641849,
+      "risk+unc+hyst_flips_per_ship": 0.25,
+      "risk+unc+hyst_episodes": 30.0,
+      "risk+unc+hyst_recall": 0.5323491655969191
+    },
+    {
+      "risk_hi": 0.7,
+      "unc_lo": 0.0056,
+      "risk+unc_flips_per_ship": 2.4,
+      "risk+unc_episodes": 157.0,
+      "risk+unc_recall": 0.49101412066752237,
+      "risk+unc+hyst_flips_per_ship": 0.2533333333333333,
+      "risk+unc+hyst_episodes": 30.2,
+      "risk+unc+hyst_recall": 0.5545571245186137
+    }
+  ],
+  "settings": {
+    "enter_m": 2,
+    "exit_k": 2,
+    "n_mc_runs": 5,
+    "risk_hi": 0.6,
+    "unc_lo": 0.0014
+  }
+}

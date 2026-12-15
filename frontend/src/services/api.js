@@ -22,7 +22,7 @@ export const getShipmentEvents = (id) => client.get(`/shipments/${id}/events`).t
 export const getSensorData = (id) => client.get(`/sensor-data/${id}`).then((r) => r.data);
 export const getPredictions = (id) => client.get(`/predictions/${id}`).then((r) => r.data);
 export const predict = (shipmentId) => client.post("/predict", { shipment_id: shipmentId }).then((r) => r.data);
-export const getAlerts = () => client.get("/alerts").then((r) => r.data);
+export const getAlerts = (params = {}) => client.get("/alerts", { params }).then((r) => r.data);
 export const getDecisions = (id) => client.get(`/decisions/${id}`).then((r) => r.data);
 export const getRoutes = (id) => client.get(`/routes/${id}`).then((r) => r.data);
 export const getWarehouses = () => client.get("/warehouses").then((r) => r.data);

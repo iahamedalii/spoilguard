@@ -1,0 +1,122 @@
+{
+  "0.0": {
+    "risk-only": {
+      "reroute_readings": 1430.6666666666667,
+      "false_reroute_readings": 0.0,
+      "false_reroute_share": 0.0,
+      "recall": 0.9182712879760376,
+      "flips_per_shipment": 1.7083333333333333
+    },
+    "risk+uncertainty": {
+      "reroute_readings": 583.0,
+      "false_reroute_readings": 0.0,
+      "false_reroute_share": 0.0,
+      "recall": 0.3741976893453145,
+      "flips_per_shipment": 3.4194444444444443
+    },
+    "risk-only+hysteresis": {
+      "reroute_readings": 1421.0,
+      "false_reroute_readings": 52.666666666666664,
+      "false_reroute_share": 0.03706311341660758,
+      "recall": 0.8705605477107402,
+      "flips_per_shipment": 0.9361111111111112
+    },
+    "risk+uncertainty+hysteresis": {
+      "reroute_readings": 810.6666666666666,
+      "false_reroute_readings": 10.0,
+      "false_reroute_share": 0.012286370899535387,
+      "recall": 0.5094137783483098,
+      "flips_per_shipment": 0.25
+    }
+  },
+  "0.25": {
+    "risk-only": {
+      "reroute_readings": 1643.0,
+      "false_reroute_readings": 303.3333333333333,
+      "false_reroute_share": 0.18458052640831635,
+      "recall": 0.8598630723149338,
+      "flips_per_shipment": 6.297222222222222
+    },
+    "risk+uncertainty": {
+      "reroute_readings": 591.3333333333334,
+      "false_reroute_readings": 0.0,
+      "false_reroute_share": 0.0,
+      "recall": 0.3795464270432178,
+      "flips_per_shipment": 3.4194444444444443
+    },
+    "risk-only+hysteresis": {
+      "reroute_readings": 1475.6666666666667,
+      "false_reroute_readings": 173.33333333333334,
+      "false_reroute_share": 0.11743360602739626,
+      "recall": 0.8281985451433461,
+      "flips_per_shipment": 1.6000000000000003
+    },
+    "risk+uncertainty+hysteresis": {
+      "reroute_readings": 798.3333333333334,
+      "false_reroute_readings": 10.0,
+      "false_reroute_share": 0.012454616576375385,
+      "recall": 0.5014976465554128,
+      "flips_per_shipment": 0.25
+    }
+  },
+  "0.5": {
+    "risk-only": {
+      "reroute_readings": 2002.3333333333333,
+      "false_reroute_readings": 711.6666666666666,
+      "false_reroute_share": 0.3554019079819655,
+      "recall": 0.8284124946512623,
+      "flips_per_shipment": 10.997222222222222
+    },
+    "risk+uncertainty": {
+      "reroute_readings": 588.6666666666666,
+      "false_reroute_readings": 4.666666666666667,
+      "false_reroute_share": 0.007926963466012701,
+      "recall": 0.37483953786906293,
+      "flips_per_shipment": 3.6444444444444444
+    },
+    "risk-only+hysteresis": {
+      "reroute_readings": 1680.0,
+      "false_reroute_readings": 411.6666666666667,
+      "false_reroute_share": 0.24472742418773444,
+      "recall": 0.8063756953359008,
+      "flips_per_shipment": 2.702777777777778
+    },
+    "risk+uncertainty+hysteresis": {
+      "reroute_readings": 772.6666666666666,
+      "false_reroute_readings": 8.0,
+      "false_reroute_share": 0.010354817581208257,
+      "recall": 0.4863072314933676,
+      "flips_per_shipment": 0.25555555555555554
+    }
+  },
+  "1.0": {
+    "risk-only": {
+      "reroute_readings": 2429.3333333333335,
+      "false_reroute_readings": 1199.3333333333333,
+      "false_reroute_share": 0.493671212609274,
+      "recall": 0.7894736842105262,
+      "flips_per_shipment": 16.48888888888889
+    },
+    "risk+uncertainty": {
+      "reroute_readings": 616.0,
+      "false_reroute_readings": 63.333333333333336,
+      "false_reroute_share": 0.10282559277234828,
+      "recall": 0.35472828412494656,
+      "flips_per_shipment": 4.927777777777777
+    },
+    "risk-only+hysteresis": {
+      "reroute_readings": 1994.6666666666667,
+      "false_reroute_readings": 782.6666666666666,
+      "false_reroute_share": 0.3924057390774515,
+      "recall": 0.7712879760376552,
+      "flips_per_shipment": 4.486111111111112
+    },
+    "risk+uncertainty+hysteresis": {
+      "reroute_readings": 717.3333333333334,
+      "false_reroute_readings": 15.333333333333334,
+      "false_reroute_share": 0.02116601441725761,
+      "recall": 0.4460847240051348,
+      "flips_per_shipment": 0.2888888888888889
+    }
+  }
+}

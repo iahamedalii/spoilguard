@@ -6,12 +6,18 @@ const STATUS_COLORS = { NORMAL: "#16a34a", WARN: "#d97706", MONITOR: "#2563eb", 
 
 export default function Overview() {
   const [shipments, setShipments] = useState([]);
+  const [totalShipments, setTotalShipments] = useState(0);
   const [alerts, setAlerts] = useState([]);
   const liveEvents = useLiveUpdates();
 
   useEffect(() => {
-    getShipments().then((d) => setShipments(d.items)).catch(() => {});
-    getAlerts().then((d) => setAlerts(d.items)).catch(() => {});
+    getShipments({ per_page: 100 })
+      .then((d) => {
+        setShipments(d.items);
+        setTotalShipments(d.total ?? d.items.length);
+      })
+      .catch(() => {});
+    getAlerts({ per_page: 100 }).then((d) => setAlerts(d.items)).catch(() => {});
   }, [liveEvents.length]);
 
   const actionCounts = alerts.reduce((acc, a) => {
@@ -25,7 +31,7 @@ export default function Overview() {
       <p style={{ color: "#64748b", marginBottom: "1.5rem" }}>Live via WebSocket — {liveEvents.length} events received this session</p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "1rem", marginBottom: "2rem" }}>
-        <StatCard label="Total Shipments" value={shipments.length} />
+        <StatCard label="Total Shipments" value={totalShipments} />
         {Object.entries(actionCounts).map(([action, count]) => (
           <StatCard key={action} label={action} value={count} color={STATUS_COLORS[action]} />
         ))}
