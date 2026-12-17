@@ -1,4 +1,4 @@
-# SpoilGuard Uncertainty-Aware Spoilage Prediction and Intelligent Routing System
+# SpoilGuard: Uncertainty-Aware Spoilage Prediction and Intelligent Routing System
 
 A software digital twin for cold-chain logistics: LSTM + Monte Carlo Dropout
 spoilage risk prediction, sensor-fault detection, a risk/uncertainty
