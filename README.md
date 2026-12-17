@@ -21,7 +21,7 @@ Most cold-chain monitoring tools are **reactive** (alerting only after temperatu
 ## System Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     S["IoT Sensors / Simulator\n(Temp, Humidity, Light, CO2)"] -->|"POST /api/sensor-data"| F["Two-Layer Fault Detector\n(Bounds + >=3 Stuck + Isolation Forest)"]
     F -->|"Fault Flagged"| SF["FLAG_SENSOR_FAULT\n(Skip Prediction)"]
     F -->|"Valid Reading"| W["12-Step Sliding Window\n(16 Standardized Features)"]
@@ -30,6 +30,7 @@ flowchart LR
     DE -->|"NORMAL / MONITOR / WARN"| DB[("PostgreSQL\n8 Indexed Tables")]
     DE -->|"HIGH Risk & LOW Unc."| RT["A* Routing Engine\n(25 Hubs, Open & Free Warehouses)"]
     RT -->|"Fallback to WARN if Full"| DB
+    SF --> DB
     DB <-->|"REST + Socket.IO"| UI["React Operator Dashboard\n(8 Live Pages + Fleet Map)"]
 ```
 
