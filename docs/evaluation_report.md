@@ -1,53 +1,37 @@
-# Milestone 12: Full Evaluation Report
+# Milestone 12 & Paper Revision: Full Evaluation Report
 
 ## Test Suite Summary
 
 | Suite | Tests | Result | Framework |
 |---|---|---|---|
-| Backend (decision engine, routing, API integration) | 32 | **32 passed** | pytest |
+| Backend (decision engine + hysteresis, routing, API integration) | 37 | **37 passed** | pytest |
 | ML pipeline (data integrity, model artifacts) | 11 | **11 passed** | pytest |
 | Frontend (Login page, API service layer) | 6 | **6 passed** | Vitest + React Testing Library |
-| **Total** | **49** | **49 passed, 0 failed** | |
+| **Total** | **54** | **54 passed, 0 failed** | |
 
-**Honest substitution:** the build spec calls for Jest/RTL on the frontend.
-This is a Vite project — Jest needs extra ESM/transform configuration that
-fights Vite's native tooling, so Vitest is used instead (same RTL API, same
-assertion library, purpose-built for Vite). Stated plainly rather than
-silently swapped.
+**Honest substitution:** Vite's native test runner (Vitest + React Testing Library) is used on the frontend instead of Jest.
 
-Backend tests run against an **isolated in-memory SQLite database** created
-fresh per test run — they never touch the real development PostgreSQL data.
-A regression test (`test_no_duplicate_class_casing`) specifically guards
-against the Bad/BAD casing bug discovered and fixed in Milestone 2.
+Backend tests run against an **isolated in-memory SQLite database** created fresh per test run — they never touch development PostgreSQL data. A regression test (`test_no_duplicate_class_casing`) guards against the `Bad`/`BAD` casing bug fixed in Milestone 2, and five hysteresis tests verify `M=2, K=2` state transitions both in unit tests and through `/api/predict`.
 
-Real warnings surfaced during test runs, tracked rather than silenced:
-- `datetime.datetime.utcnow()` deprecation (Python 3.12) — used throughout
-  the backend models/routes; a real cleanup item for Milestone 14.
-- scikit-learn version mismatch (models pickled with 1.8.0, running under
-  1.9.0) — functional but flagged; a production system would pin the
-  training-time sklearn version exactly.
-
-## Model Performance (Milestone 4)
+## Model Performance & Diagnostics (Milestone 4 & Revision)
 
 | Model | Test RMSE | Test Accuracy | Test ROC-AUC |
 |---|---|---|---|
 | Linear Regression | 0.2299 | 90.4% | 0.9203 |
 | Random Forest | 0.0276 | 99.3% | 0.9995 |
 | Gradient Boosting | 0.0318 | 99.2% | 0.9996 |
-| XGBoost | 0.0215 | 99.5% | 0.9998 |
+| XGBoost (current-step row) | 0.0215 | 99.5% | 0.9998 |
+| XGBoost (same 12-step windows) | 0.0314 | 99.2% | 0.9996 |
 | **LSTM (deployed)** | **0.0265** | **99.6%** | **0.9996** |
 
-## Uncertainty Quantification (Milestone 5)
+- **Overfitting & leakage diagnostics (`21_label_diagnostics.py`, `16_seeds_leakage_ensemble.py`):** Train/val/test accuracy is `99.62% / 99.73% / 99.59%` (`95%` bootstrap CI: `[99.39%, 99.78%]`); 5-seed accuracy is `99.53 ± 0.17%` (`99.47 ± 0.12%` without delay/distance features); permuted-label control drops to `73.3%`.
+- **Forecasting & noise comparison (`19_forecast_horizon.py`, `22_xgboost_vs_lstm.py`):** At `120 min` ahead, LSTM (`91.1%`) and XGBoost (`91.5%`) match closely and outperform persistence (`86.6%`). Under input noise, LSTM is more robust (`82.4%` vs `77.5%` at $\sigma=0.5$; `72.8%` vs `67.5%` at $\sigma=1.0$).
 
-- **MC Dropout, N=30 passes** (chosen via ablation: instability drops ~30%
-  from N=10→30, then flattens; latency grows ~linearly with N)
-- **Expected Calibration Error: 0.0594** (within the commonly-cited
-  well-calibrated range of <0.10)
-- Reliability diagram shows a sharp step-function rather than a smooth
-  diagonal — the model is well-*separated* (confident predictions are
-  reliably correct); real calibration uncertainty concentrates in the
-  0.4–0.6 "genuinely ambiguous" risk band, which is exactly where MC
-  Dropout uncertainty spikes (by design, not coincidence).
+## Uncertainty Quantification & Real-Data Validation (Milestone 5 & Revision)
+
+- **MC Dropout, N=30 passes:** Instability drops ~30% from `N=10→30`, matching `89.9%` of 100-pass reference actions at `<1/3` the cost (`23_mc_dropout_checks.py`).
+- **Calibration (`15_calibration_methods.py`, `16_seeds_leakage_ensemble.py`):** Raw ECE `0.0594` drops to `0.004` via temperature scaling ($T=0.036$) and `0.002` via isotonic regression. Spearman correlation with absolute error is `0.88`, and 95%-interval coverage is `98.7%` (vs. `36.0%` for a 5-model deep ensemble).
+- **Real-data validation (`20_real_data_validation.py` on `8,115` real lab rows):** `NORMAL` rows are Bad in `0.24%` of cases vs. `100.0%` Bad on `REROUTE`; error rate jumps `37×` from the confident (`0.04%`) to uncertain (`1.37%`) tercile.
 
 ## Sensor Anomaly Detection (Milestone 6)
 
@@ -57,39 +41,27 @@ Real warnings surfaced during test runs, tracked rather than silenced:
 | Recall | 0.9130 |
 | F1 | 0.6562 |
 
-Improved from an initial 0.169 precision (17%) by replacing raw
-rate-of-change features with a local-volatility jump z-score, after
-diagnosing that 83% of false positives were genuine degrading shipments
-being misread as sensor faults — documented in `anomaly_detection_writeup.md`.
+Improved from `16.9%` precision (`309` false positives) to `51.2%` (`60` false positives) via `temp_jump_zscore`. Essential because `43.1%` of fault windows still produced `LOW` LSTM uncertainty.
 
-## Routing (Milestone 8)
+## Decision Engine, Hysteresis, Routing & Noise Robustness
 
-Dijkstra and A* agreed on **15/15 test queries** (100% correctness match);
-A* explored fewer nodes than Dijkstra on **15/15 queries** (typically
-40-60% fewer), confirming the geographic heuristic provides genuine
-speedup, not just overhead.
+- **Policy comparison (`13_policy_comparison.py`):** Adding `M=2, K=2` hysteresis to uncertainty gating reduces route flips from `3.40` to **`0.25`** per shipment and route computations from `214` to **`30`**, with `0.51` automatic reroute recall and **`100%` alert coverage** (`MONITOR`/`WARN`/`REROUTE`) on spoiled shipments.
+- **Noise robustness (`18_noise_robustness.py`):** At $\sigma=1.0$, false reroutes fall from `49.4%` (`16.49` flips) for risk-only to **`2.1%` (`0.29` flips)** for the full policy.
+- **Routing:** Dijkstra and A\* agreed on **15/15 test queries**; A\* explored **40–60% fewer nodes** and filters warehouses by availability and capacity.
 
-## System-Level Validation (Milestones 9-10)
+## Live API Performance (`24_api_performance.py`, `14_batched_mc_latency.py`)
 
-All three required operational states demonstrated live, through the real
-API and IoT simulator, not just unit tests:
-- **NORMAL**: stable shipments predicted low-risk throughout
-- **FLAG_SENSOR_FAULT**: injected sensor faults correctly detected and
-  overrode risk-based decisioning (a real edge case was found and
-  documented: the reading immediately after a sustained fault also
-  triggered a flag, due to artificially low local volatility during the
-  flat fault period)
-- **REROUTE**: a real degrading shipment's risk resolved from HIGH/uncertain
-  (MONITOR) to HIGH/confident (REROUTE) as its sensor window filled,
-  triggering a real Dijkstra/A* route to a real available warehouse
+| Operation / Endpoint | Before Batching | After Batching |
+|---|---|---|
+| Model inference only (median) | `2,365.5 ms` | **`86.8 ms` eager / `2.97 ms` compiled** |
+| **Live `/api/predict` (median / p95)** | `1,855.0 ms` / `1,938.0 ms` | **`24.76 ms` / `28.48 ms`** |
+| Live `/api/routing/path` (median) | `1.63 ms` | **`4.97 ms`** |
+| Raw PostgreSQL query (median) | `0.12 ms` | **`0.20 ms`** |
+| **Concurrent throughput (5 threads)** | `0.52 req/s` | **`35.15 req/s`** |
 
-## Known Limitations (full list also in the final Threats-to-Validity section)
-1. Simulated sensor trajectories (random-walk with drift), not real IoT streams.
-2. Single source dataset, four produce types only.
-3. Sensor-fault injection covers two scripted modes (stuck/spike); the
-   Isolation Forest layer showed no measurable recall benefit over rules
-   alone for these two modes specifically.
-4. `risk_reduction_pct` in routing is a heuristic estimate, not derived
-   from re-running the risk model under the new trajectory.
-5. `datetime.utcnow()` deprecation warnings throughout — functional today,
-   flagged for cleanup.
+## Known Limitations
+1. Simulated sensor trajectories (`800` shipments), not physical highway IoT streams.
+2. Reference-classifier labels (`91.0%` real-data accuracy; weaker transfer across unseen fruit types such as Pineapple `47.6%`).
+3. Global uncertainty thresholds (`0.0014 / 0.0254`) vary across produce types (`0.015` Tomato vs `0.125` Orange ECE) and should be recalibrated per produce/domain.
+4. `0.51` automatic reroute recall leaves borderline spoiled trips to operator alerts unless paired with an escalation rule.
+5. `risk_reduction_pct` in routing is an ETA-based heuristic estimate.

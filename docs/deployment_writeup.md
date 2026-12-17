@@ -15,7 +15,7 @@ literally executed and watched here. What **was** verified, for real:
 
 ## To actually run it (exact steps)
 ```bash
-cd coldchain-digital-twin
+cd coldchain-solo
 docker-compose up --build
 ```
 Then:

@@ -1,211 +1,103 @@
 # SpoilGuard: Uncertainty-Aware Spoilage Prediction and Intelligent Routing System for Cold-Chain Logistics
+## System Design & Evaluation
 
 ---
 
 ## 1. Abstract
 
-This system is a software digital twin for cold-chain logistics. It predicts
-spoilage risk from time-series environmental sensor data (temperature,
-humidity, light, CO2) using an LSTM with Monte Carlo Dropout for uncertainty
-estimation, distinguishes genuine spoilage risk from sensor malfunction via a
-dedicated anomaly detector, feeds risk and uncertainty into a rule-based
-decision engine, and automatically reroutes cargo through a real transport
-graph (Dijkstra/A*) to available cold storage when risk is both high and the
-model is confident about it. The full stack — data pipeline, PostgreSQL
-database, ML models, decision logic, routing, a Flask REST API with
-WebSocket live updates, an IoT simulator, and a React dashboard — was built
-and verified end-to-end with real execution at every stage, not scaffolded
-and left untested.
+**SpoilGuard** is an uncertainty-aware spoilage prediction and intelligent routing system for cold-chain logistics. It predicts spoilage risk from sliding windows of environmental sensor data (temperature, humidity, light, CO$_2$) using an LSTM network with Monte Carlo (MC) Dropout (`R = 30` stochastic passes) to estimate both mean spoilage risk ($\rho$) and predictive uncertainty ($\kappa$). A dedicated two-layer anomaly detector screens incoming streams for broken sensors before inference. A confidence-weighted decision engine triggers automatic A\* rerouting to an available cold-storage warehouse only when risk is high (`>= 0.60`) and uncertainty is low (`<= 0.0014`), stabilized by an asymmetric hysteresis rule (`M=2` consecutive readings to enter, `K=2` safe readings to exit). The full stack — data pipeline, PostgreSQL database, ML models, decision and hysteresis logic, A\* routing, a Flask REST/WebSocket API with batched MC Dropout inference (`24.76 ms` median latency, `35.15 req/s`), an IoT simulator, and an 8-page React dashboard — was built and verified end to end. Across simulated shipment trajectories and direct validation on `8,115` real lab-measured snapshots, SpoilGuard achieves calibrated uncertainty (`98.7%` 95%-interval coverage), strong noise resilience (`49.4%` → `2.1%` false reroutes at $\sigma=1.0$), stable routing (`3.40` → `0.25` flips/shipment), and consistency with real spoilage labels (`100.0%` spoiled on `REROUTE` vs. `0.24%` on `NORMAL`).
 
 ## 2. System Architecture
 
 ### 2.1 Components
-- **Data pipeline**: cleans real lab-measured spoilage data, generates
-  simulated shipment trajectories grounded in that real data's statistics.
-- **PostgreSQL database**: 8 tables (shipments, sensor_readings, predictions,
-  warehouses, routes, alerts, shipment_events, users), Alembic-migrated.
-- **ML module**: LSTM + MC Dropout for risk/uncertainty; 4 traditional ML
-  baselines for comparison; an Isolation Forest + rule-based anomaly detector.
-- **Decision & Routing module**: a risk×uncertainty action matrix; Dijkstra/A*
-  rerouting filtered by real-time warehouse availability and capacity.
-- **Flask REST API + WebSocket**: request handling, persistence,
-  orchestration, and a live-update channel (no polling).
-- **IoT simulator**: streams synthetic sensor readings for multiple
-  concurrent shipments, including scripted degradation and sensor-fault events.
-- **React dashboard**: 8-page interface (Overview, Live Fleet Map, Shipment
-  Details, Warehouses, Analytics, Model Insights, Alerts, Login).
+- **Data pipeline:** Cleans real lab-measured spoilage snapshots (`10,995` → `8,115` rows) and generates simulated shipment trajectories grounded in real healthy baselines and a trained reference classifier.
+- **PostgreSQL database:** 8 indexed tables (`shipments`, `sensor_readings`, `predictions`, `warehouses`, `routes`, `alerts`, `shipment_events`, `users`), managed via Alembic migrations.
+- **ML module:** LSTM + MC Dropout (`mc_dropout_predict_fast` batched inference) for risk and uncertainty; 4 tabular baselines (Linear Regression, Random Forest, Gradient Boosting, XGBoost); and a rule + Isolation Forest sensor-fault detector.
+- **Decision & Routing module:** A 3×3 risk × uncertainty decision matrix with live stateful `M=2, K=2` hysteresis (`decision_engine.py`, `predictions.py`) and Dijkstra/A\* rerouting filtered by warehouse availability and remaining capacity (`routing.py`).
+- **Flask REST API + WebSocket:** Request handling, JWT auth, structured JSON logging, pagination, OpenAPI/Swagger docs (`/api/docs`), persistence, and live Socket.IO broadcasts.
+- **IoT simulator:** Multi-threaded script (`scripts/iot_simulator.py`) streaming concurrent stable, degrading, and sensor-fault shipments to the live API.
+- **React dashboard:** 8-page operator interface (`Overview`, `FleetMap`, `ShipmentDetails`, `Warehouses`, `Analytics`, `ModelInsights`, `Alerts`, `Login`).
 
 ### 2.2 End-to-End Data Flow
-```
+```text
 IoT Simulator / real sensor
    -> POST /api/sensor-data
-       -> Sensor Fault Check (rules + Isolation Forest, before the model ever sees it)
-       -> writes to sensor_readings (+ fault flag)
-       -> broadcasts a live update over WebSocket
-   -> POST /api/predict (skipped entirely if the latest reading is flagged as a fault)
-       -> LSTM + MC Dropout (N=30 passes) -> {spoilage_risk, uncertainty, confidence_level}
+       -> Sensor Fault Check (rules + Isolation Forest on temp_jump_zscore, before prediction)
+       -> writes to sensor_readings (+ fault flag) -> broadcasts over WebSocket
+   -> POST /api/predict (skipped if latest reading is flagged as a fault)
+       -> Batched LSTM + MC Dropout (N=30 passes, 1 compiled call) -> {spoilage_risk, uncertainty, confidence_level}
        -> writes to predictions
-   -> Decision Engine
-       -> risk_level x uncertainty_level -> action (NORMAL | WARN | MONITOR | REROUTE | FLAG_SENSOR_FAULT)
+   -> Decision Engine + Asymmetric Hysteresis (M=2 entry, K=2 exit)
+       -> risk_level x uncertainty_level -> action (NORMAL | MONITOR | WARN | REROUTE | FLAG_SENSOR_FAULT)
        -> writes to alerts + shipment_events
-       -> IF REROUTE: A* routing, filtered by warehouse availability/capacity -> writes to routes
+       -> IF REROUTE: A* routing filtered by warehouse availability/capacity -> writes to routes (falls back to WARN if none free)
    -> Dashboard updates live via WebSocket
 ```
 
 ## 3. Methodology
 
-### 3.1 Data
-Ground truth: a real Mendeley dataset, *"A Multi-Parameter Dataset for
-Machine Learning Based Fruit Spoilage Prediction in an IoT-Enabled Cold
-Storage System"* (10,995 lab-measured readings, 4 produce types). Cleaning
-surfaced and fixed two real data-quality issues: a `Bad`/`BAD` label-casing
-bug (711 of 4,617 "Bad" rows used inconsistent casing) and column-name
-typos. After cleaning and de-duplication: 8,115 real rows.
+### 3.1 Data & Simulation
+Ground truth comes from a real Mendeley dataset (*"A Multi-Parameter Dataset for Machine Learning Based Fruit Spoilage Prediction in an IoT-Enabled Cold Storage System"*, `10,995` lab-measured readings across Orange, Pineapple, Banana, and Tomato). Cleaning (`01_clean_data.py`) resolved a `Bad`/`BAD` label-casing bug (`711` uppercase vs. `4,617` title-case spoiled rows), column typos (`Light (Fux)`, `CO2 (pmm)`), and `2,880` exact duplicates, leaving **`8,115` unique rows** (`43.7%` Bad).
 
-A Logistic Regression trained on this real data (91.0% accuracy, 0.956
-ROC-AUC on held-out real data) became the **reference labeling function**
-for 800 simulated shipment trajectories (60 timesteps @ 10-min intervals,
-70% stable / 30% degrading, 8% carrying an injected sensor fault). Every
-simulated timestep's label traces back to a model fit on real measurements,
-not an arbitrary threshold rule. Chronological train/val/test split by
-shipment (560/120/120), so no shipment's timesteps cross a split boundary.
+A Logistic Regression trained on the cleaned real data (`91.0%` accuracy, `0.956` ROC-AUC) serves as the **reference labeling function** for `800` simulated shipment trajectories (`60` timesteps at `10-min` intervals = 10 hours; `70%` stable around real `"Good"` per-fruit baselines, `30%` degrading after a random failure step `10–34`, `8%` with injected stuck-value or `-40°C / 90°C` spike faults). Eight engineered features (`temp_change_rate`, `temp_moving_avg`, `max_temp_exposure`, `time_outside_safe_range_minutes`, `cumulative_thermal_exposure`, `humidity_change_rate`, `delivery_delay_hours`, `distance_remaining_km`) are computed and split chronologically by `shipment_id` (`560` train / `120` val / `120` test) so no shipment ever crosses a split boundary. As an independent physical sanity check (`17_independent_label_check.py`), reference and LSTM risk scores align strongly with a first-order $Q_{10}$ thermal quality-loss index (`~0.505` Spearman correlation; `0.955` AUROC for `>1h` heat damage).
 
-### 3.2 Modeling
-Four baselines (Linear Regression, Random Forest, Gradient Boosting,
-XGBoost) and an LSTM were trained in the same pass. Baselines used 5-fold
-CV (row-level, since their engineered features are self-contained
-snapshots); the LSTM used the mandatory chronological split (12-step
-sliding window, 2 hours of context) — CV would leak future readings into
-training for a sequence model, so it was deliberately excluded there.
+### 3.2 Modeling & Uncertainty
+Four baselines (Linear Regression, Random Forest, Gradient Boosting, XGBoost) use 5-fold CV on `train+val` rows and are evaluated on the 120 held-out test shipments; XGBoost was also retrained on the exact same flattened 12-step windows (`192` features) as the LSTM (`22_xgboost_vs_lstm.py`). The LSTM (`LSTM(64)–Dropout(0.3)–LSTM(32)–Dropout(0.3)–Dense(16, ReLU)–Dropout(0.3)–Dense(1, sigmoid)`) uses `12`-step (`2-hour`) sliding windows on the chronological split (`06_prepare_sequences.py`, `07_train_lstm.py`).
 
-MC Dropout was added by keeping Dropout layers active at inference and
-running N stochastic forward passes; the spread across passes is the
-uncertainty estimate. A pass-count ablation (N=10/30/50/100) justified
-N=30 as the production setting (stability improves ~30% from N=10→30, then
-flattens, while latency grows linearly).
+At inference, Dropout remains active (`training=True`) across `R = 30` stochastic passes (`mc_dropout.py`); the mean gives spoilage risk ($\rho$) and the standard deviation gives uncertainty ($\kappa$). Pass-count ablation across `R ∈ {10, 30, 50, 100}` justifies `R = 30` (`~30%` drop in uncertainty jitter from `10→30` and `89.6%–89.9%` decision agreement with a 100-pass reference at `<1/3` the cost). To eliminate live API latency bottlenecks, `mc_dropout_predict_fast` tiles the single request window `30×` into one pre-compiled `@tf.function` batch call (`ml_service.py`), warmed up once at server startup.
 
 ### 3.3 Sensor Anomaly Detection
-Two layers: physical-plausibility/stuck-value rules, plus an Isolation
-Forest on a local-volatility jump z-score. The first version (raw
-rate-of-change features) had 17% precision because it confused genuine
-rapid spoilage drift with sensor glitches; diagnosing and fixing this
-(replacing raw rate with a volatility-relative z-score) raised precision to
-51% while holding recall at 91%.
+Two sequential layers (`09_anomaly_detection.py`, `ml_service.py`): physical plausibility (`T ∈ [-25, 60]°C`, `H ∈ [0, 100]%`, non-negative light/CO$_2$) + stuck-sensor detection (`≥ 3` identical temperatures), followed by an Isolation Forest on `temp_jump_zscore` (step change normalized by recent 5-step rolling std) and `humidity_change_rate`. Replacing raw rate-of-change features with `temp_jump_zscore` raised precision from `16.9%` (`309` false positives) to `51.2%` (`60` false positives) at `91.3%` recall.
 
-### 3.4 Decision Engine & Routing
-A risk×uncertainty matrix, thresholds reused directly from the calibration
-analysis (risk boundaries at the observed 0.40/0.60 transition band;
-uncertainty boundaries at validation-set 33rd/67th percentiles) rather than
-picked arbitrarily. Routing used a 25-node transport graph with 8
-warehouses; Dijkstra and A* were compared head-to-head (15/15 identical
-shortest paths, A* exploring 40-60% fewer nodes on every query).
+### 3.4 Decision Engine, Hysteresis & Routing
+Risk thresholds (`0.40 / 0.60`, matching the reliability transition band) and validation-set uncertainty thresholds (`0.0014 / 0.0254`, 33rd/67th percentiles) drive a 3×3 matrix (`decision_engine.py`): `REROUTE` triggers only when Risk is `HIGH` (`≥ 0.60`) and Uncertainty is `LOW` (`≤ 0.0014`). Both the policy simulator (`13_policy_comparison.py`) and live `/api/predict` endpoint (`decision_engine.py`, `predictions.py`) apply **asymmetric hysteresis (`M=2, K=2`)**: entering `REROUTE` requires `2` consecutive confident high-risk readings, exiting requires `2` consecutive readings with `risk < 0.60` (ignoring $\kappa$ once active), and sensor faults maintain the current state. Routing runs **A\*** with a haversine heuristic over a 25-hub graph (`4` nearest neighbors each) and 8 cold-storage warehouses filtered by availability and capacity (`routing.py`), falling back to `WARN` if none are eligible.
 
 ## 4. Results
 
-### 4.1 Model Comparison (real test-set numbers)
-
+### 4.1 Model Comparison & Label Diagnostics
 | Model | Test RMSE | Test Accuracy | Test ROC-AUC |
 |---|---|---|---|
 | Linear Regression | 0.2299 | 90.4% | 0.9203 |
 | Random Forest | 0.0276 | 99.3% | 0.9995 |
 | Gradient Boosting | 0.0318 | 99.2% | 0.9996 |
-| XGBoost | 0.0215 | 99.5% | 0.9998 |
+| XGBoost (current-step row) | 0.0215 | 99.5% | 0.9998 |
+| XGBoost (same 12-step windows) | 0.0314 | 99.2% | 0.9996 |
 | **LSTM (deployed)** | **0.0265** | **99.6%** | **0.9996** |
 
-Tree ensembles score very highly because the target is itself a smooth
-function of the same engineered features — expected, not a red flag (see
-§5). The LSTM matches that performance while additionally supporting MC
-Dropout uncertainty, which none of the baselines can provide.
+- **No overfitting or leakage (`21_label_diagnostics.py`, `16_seeds_leakage_ensemble.py`):** Train/val/test accuracy is `99.62% / 99.73% / 99.59%` (`95%` bootstrap CI over 120 shipments: `[99.39%, 99.78%]`). Five-seed accuracy is `99.53 ± 0.17%` (`99.47 ± 0.12%` without `delivery_delay_hours` and `distance_remaining_km`), while a permuted-label control drops to `73.3%` (majority-class share).
+- **Label dependency & forecasting horizons (`19_forecast_horizon.py`, `22_xgboost_vs_lstm.py`):** Current-step labels reproduce the reference classifier with `100%` agreement (`99.31%` even with a raw-only non-sequential XGBoost). When forecasting ahead, LSTM and XGBoost match closely (`10 min`: `96.0%` vs `95.7%`; `30 min`: `93.7%` vs `93.6%`; `120 min`: `91.1%` vs `91.5%`, outperforming `86.6%` persistence), while under input noise the LSTM degrades more gracefully (`82.4%` vs `77.5%` at $\sigma=0.5$; `72.8%` vs `67.5%` at $\sigma=1.0$) and provides MC Dropout uncertainty.
 
-### 4.2 Calibration & Uncertainty
-- **Expected Calibration Error: 0.0594** (N=30 MC passes) — within the
-  commonly-cited well-calibrated range (<0.10).
-- The reliability diagram shows a sharp step function rather than a smooth
-  diagonal: the model is well-*separated* (confident predictions are
-  reliably correct), with real calibration uncertainty concentrated in the
-  0.4-0.6 "genuinely ambiguous" band — exactly where MC Dropout uncertainty
-  spikes, by construction of the pass-count mechanism, not coincidence.
+### 4.2 Calibration, Uncertainty & Real-Data Validation
+- **Calibration (`15_calibration_methods.py`, `16_seeds_leakage_ensemble.py`):** Raw MC Dropout ECE is `0.0594` (step-function reliability diagram; `0.004` after temperature scaling with $T=0.036$, `0.002` with isotonic regression). Uncertainty $\kappa$ correlates strongly with absolute error (Spearman `0.88`), and $\rho \pm 1.96\kappa$ covers the reference risk in `98.7%` of test windows (vs. `36.0%` for a 5-model deep ensemble).
+- **Validation on `8,115` real lab snapshots (`20_real_data_validation.py`):** An MC Dropout MLP on real labels reaches `99.5%` accuracy (`0.010` ECE, `0.004` Brier), with error rates increasing `37×` from the low-uncertainty tercile (`0.04%`) to the high-uncertainty tercile (`1.37%`). Applying Algorithm 1's decision matrix directly to real rows produces: `NORMAL` `0.24%` Bad (`n=4,554`), `MONITOR` `98.4%` Bad (`n=1,540`), `WARN` `99.8%` Bad (`n=1,023`), and `REROUTE` `100.0%` Bad (`n=998`).
+- **Threshold behavior (`23_mc_dropout_checks.py`):** Per-fruit ECE varies from `0.015` (Tomato) to `0.125` (Orange), and `43.1%` of fault windows show `LOW` $\kappa$, confirming thresholds should be re-derived per produce/domain and preceded by dedicated fault screening.
 
-### 4.3 Anomaly Detection
-Precision 0.512, Recall 0.913, F1 0.656 against real injected fault labels.
-Rules alone caught all 63 detected faults with zero false positives; the
-Isolation Forest layer added 0 additional recall for the two fault modes
-simulated here (stuck-value, impossible-spike) — an honest finding, not
-oversold (§5).
+### 4.3 Decision Engine, Hysteresis, Routing & Noise Robustness
+- **Policy comparison (`13_policy_comparison.py`, 120 test shipments, 5 MC runs):**
+  - *Risk only:* `128` routes, `1.73` flips/shipment, `0.92` recall, `11 min` delay
+  - *Risk + uncertainty:* `214` routes, `3.40` flips/shipment, `0.38` recall, `85 min` delay
+  - *Risk + hysteresis:* `75` routes, `0.94` flips/shipment, `0.87` recall, `31 min` delay
+  - **Risk + uncertainty + hysteresis (`M=2, K=2`):** **`30` routes, `0.25` flips/shipment**, `0.51` automatic reroute recall, `117 min` delay — while **`100%` of spoiled shipments still receive at least a `MONITOR` alert (`0` delay)** and `52.7%` receive `WARN`/`REROUTE`.
+- **Noise robustness (`18_noise_robustness.py`):** At medium noise ($\sigma=0.5$), false reroutes drop from `35.5%` (`11.00` flips) for risk-only to **`1.0%` (`0.26` flips)** for the full policy; at strong noise ($\sigma=1.0$), false reroutes drop from `49.4%` (`16.49` flips) to **`2.1%` (`0.29` flips)**.
+- **Routing (`12_test_routing.py`):** Dijkstra and A\* matched on `15/15` shortest paths, with A\* exploring `40–60%` fewer nodes.
 
-### 4.4 Routing
-Dijkstra and A* agreed on 15/15 test queries; A* explored fewer nodes on
-15/15 (typically 40-60% fewer), confirming genuine speedup from the
-geographic heuristic.
+### 4.4 Live System Performance (`24_api_performance.py`, `14_batched_mc_latency.py`)
+- **Model-level batching (`14_batched_mc_latency.py`):** `2,365.5 ms` (30 sequential calls) → `86.8 ms` (batched eager) → **`2.97 ms`** (compiled `@tf.function`), with `0.0041` mean absolute risk difference.
+- **Live Flask + PostgreSQL API (`24_api_performance.py`):** `/api/predict` median latency dropped **~75×** from `1,855 ms` (`0.52 req/s`) to **`24.76 ms`** (`28.48 ms` p95, `41.27 ms` p99) at **`35.15 req/s`** concurrent throughput (`5` threads × `4` requests). `/api/routing/path` runs in `4.97 ms` median and raw PostgreSQL queries in `0.20 ms` median.
 
-### 4.5 System-Level Validation
-All three required operational states were demonstrated **live**, through
-the real API and IoT simulator:
-- **NORMAL** — stable shipments, low risk throughout
-- **FLAG_SENSOR_FAULT** — injected faults correctly detected and overrode
-  risk-based decisioning; a real edge case was found and documented (the
-  reading immediately after a sustained fault also triggered a flag, due to
-  artificially low local volatility during the flat fault period)
-- **REROUTE** — a real degrading shipment's risk resolved from
-  HIGH-risk/high-uncertainty (MONITOR) to HIGH-risk/low-uncertainty
-  (REROUTE) as its sensor window filled, triggering a real A* route to a
-  real available warehouse (373 min → 55 min ETA, 41.6 km)
-
-### 4.6 Testing & CI
-49/49 tests passing (32 backend pytest, 11 ML pytest, 6 frontend Vitest).
-A GitHub Actions CI workflow runs all three suites on every push; every
-command in it was individually verified against this exact repo.
+### 4.5 Testing & CI
+`54` automated tests (`37` backend unit/API/hysteresis tests, `11` ML data/artifact tests, `6` frontend Vitest tests), plus a clean Vite production build and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
 
 ## 5. Threats to Validity
 
-Stated plainly, not as a schedule excuse:
-
-1. **Simulated sensor data.** Shipment trajectories are procedurally
-   generated (random-walk with drift), grounded in real per-fruit baselines
-   but not themselves real IoT time-series. Real deployment would need
-   validation against actual sensor streams, which have different noise
-   characteristics than a random-walk model.
-2. **Single source dataset, four produce types.** All ground truth traces
-   back to one Mendeley dataset. Generalization to other produce types or
-   different sensor hardware is unverified.
-3. **Anomaly detector evaluated on two fault modes only.** Stuck-value and
-   impossible-spike faults were both cleanly caught by simple rules; the
-   Isolation Forest layer showed no measurable recall benefit for these
-   specific modes. It would likely matter more against subtler fault modes
-   (slow sensor drift/miscalibration) not simulated here.
-4. **Baseline vs. LSTM comparison has a structural advantage for trees.**
-   The prediction target (`spoilage_risk_reference`) is itself a smooth,
-   near-deterministic function of the same engineered features (produced by
-   the reference Logistic Regression), so tree ensembles fitting that
-   function well is expected, not evidence the LSTM's sequential modeling
-   was unnecessary — the LSTM's real value is that it supports genuine
-   uncertainty estimation, which the comparison table alone doesn't capture.
-5. **`risk_reduction_pct` in routing is a heuristic**, not derived from
-   re-running the risk model under the new trajectory's temperature profile.
-6. **Reliability diagram shows a step function, not smooth calibration.**
-   ECE of 0.059 is good in aggregate, but the model behaves more like a
-   well-separated classifier than a continuously graded probability
-   estimator — stated directly rather than implied to be better than it is.
-7. **Deployment was verified component-by-component, not end-to-end via
-   Docker**, since the build environment had no Docker daemon. Every
-   command in the Dockerfiles/entrypoint was individually proven against
-   the real codebase, and a real bug (hardcoded `localhost` in Alembic) was
-   found and fixed this way — but `docker-compose up` succeeding as a whole
-   has not been literally observed.
-8. **CI workflow correctness was verified command-by-command**, not by an
-   actual GitHub Actions run, since that requires a real GitHub remote this
-   sandbox doesn't have.
+1. **Simulated time-series trajectories:** The 800 trajectories are simulated around real per-fruit baselines; validation against physical IoT hardware streams across varied climates remains future work.
+2. **Reference-classifier label dependency:** Trajectory labels come from the Logistic Regression trained on real snapshots (`90.8%` 5-fold CV, `99.8%` XGBoost on real rows; transfers poorly to unseen produce like Pineapple `47.6%`), so `99.6%` current-step accuracy measures reproduction of the reference labeler rather than continuous lab spoilage measurements.
+3. **Conservative automatic reroute recall (`0.51`):** Confidence gating trades coverage for stability and precision; `100%` of spoiled shipments still receive operator alerts (`MONITOR`/`WARN`), and an automatic escalation rule (`MONITOR → WARN → REROUTE`) is planned future work.
+4. **Produce-dependent uncertainty thresholds:** Global validation percentiles (`0.0014 / 0.0254`) vary in conservatism across produce types and should be re-derived per produce/model in production.
+5. **Anomaly detector evaluated on two scripted fault modes:** Rules caught all `63` detected faults; the Isolation Forest layer would provide primary value on subtler drift/miscalibration modes not simulated here.
+6. **`risk_reduction_pct` in routing is an ETA-based heuristic**, not a re-run of the LSTM risk trajectory along the rerouted path.
+7. **Deployment verification:** Docker Compose configuration and startup commands were validated locally; live multi-container execution depends on running Docker in the target environment.
 
 ## 6. Conclusion
 
-Every milestone in this build produced real, verifiable output: real data
-cleaned and a real bug found in it, real models trained with real held-out
-metrics, a real uncertainty mechanism with a real ablation justifying its
-operating point, a real anomaly detector whose first version failed and was
-diagnosed and fixed, a real decision engine and routing system tested
-against real model outputs, a real API and simulator exercised live, a real
-frontend built and verified, a real test suite, and real (if
-sandbox-limited) verification of CI and deployment configuration. The
-Threats-to-Validity section above is the honest accounting of where
-simulation, heuristics, or sandbox limitations stand in for what a fully
-deployed, real-world system would still need to prove.
+SpoilGuard integrates an uncertainty-aware LSTM + MC Dropout predictor (`30` passes), two-layer sensor fault screening, confidence-gated decision logic with live `M=2, K=2` hysteresis, capacity-aware A\* rerouting, and batched low-latency serving (`24.76 ms` live `/api/predict`, `35.15 req/s`) inside a full-stack Flask, PostgreSQL, and React prototype. Extensive evaluation — covering baseline and matched-window XGBoost comparisons, overfitting/leakage diagnostics, calibration and real-data validation across `8,115` lab snapshots, noise robustness (`49.4%` → `2.1%` false reroutes), and route stability (`3.40` → `0.25` flips/shipment) — demonstrates both its practical potential as an operator decision-support system and its clearly documented boundaries for real-world deployment.

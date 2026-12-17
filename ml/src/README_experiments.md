@@ -16,6 +16,11 @@ Run from the project root, for example `python ml/src/13_policy_comparison.py`.
 | 17_independent_label_check.py | Do the reference labels agree with a temperature-based quality-loss index? | about 1 min |
 | 18_noise_robustness.py | Does uncertainty gating protect against noisy inputs? (needs 13_policy_comparison.py in the same folder) | about 4 min |
 | 19_forecast_horizon.py | Accuracy when the model must predict 30, 60 and 120 minutes ahead. Optional arguments: horizons in steps, e.g. `python ml/src/19_forecast_horizon.py 6` | about 5 min per horizon |
+| experiments_revision/20_real_data_validation.py | Real-data validation on `fruit_spoilage_clean.csv` (8,115 rows), cross-fruit transfer, and decision consistency | about 1 min |
+| experiments_revision/21_label_diagnostics.py | Label dependency, train/val/test overfitting check, 95% bootstrap CI, and shuffled-label control | about 2 min |
+| experiments_revision/22_xgboost_vs_lstm.py | Fair XGBoost vs. LSTM comparison on identical 12-step windows across horizons and input noise | about 2 min |
+| experiments_revision/23_mc_dropout_checks.py | Pass-count decision agreement, per-fruit uncertainty/ECE, fault-window check, and threshold sensitivity | about 2 min |
+| 24_api_performance.py | Live Flask + PostgreSQL `/api/predict`, `/api/routing/path`, DB latency, and concurrent throughput benchmark | under 1 min |
 
 Each script prints its results and saves a JSON file into `docs/`. The JSON files in `results_from_my_run/`
 were produced from your uploaded model and data in a separate environment, so your own run may differ in the

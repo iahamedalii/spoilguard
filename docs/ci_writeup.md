@@ -5,7 +5,7 @@ The workflow file (`.github/workflows/ci.yml`) is written and **every
 command in it has been verified by hand-running the exact same command
 against this real repo** in this sandbox:
 - `alembic upgrade head` — confirmed idempotent (safe to re-run in CI every time)
-- `pytest tests/` — 32/32 passed
+- `pytest tests/` — 37/37 passed
 - `pytest ../ml/tests/` — 11/11 passed
 - `npx vitest run` — 6/6 passed
 - `npm run build` — clean production build
